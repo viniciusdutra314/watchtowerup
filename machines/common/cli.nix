@@ -10,6 +10,7 @@
     speedtest-cli
     ncurses
     neovim
+    onefetch
     psmisc
     ripgrep
     tmux
