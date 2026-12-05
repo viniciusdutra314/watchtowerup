@@ -1,12 +1,12 @@
 {
   config,
-  pkgs,
   lib,
+  pkgs,
   ...
 }:
 
 let
-  mod = "Mod4";
+  mod = config.wayland.windowManager.sway.config.modifier;
   watchtowerTitle = "(^| [-—] |/)(?i:watchtowerup)($|[[:space:]])";
   watchtowerWindow = {
     app_id = "^codium$";
@@ -29,21 +29,20 @@ let
   '';
 in
 {
-  home.packages = [ pkgs.nwg-displays ];
-
   xdg.desktopEntries.watchtowerup.exec = "${watchtowerLauncher}";
 
   xdg.configFile."sway/environment".text = ''
     SWAY_EXTRA_ARGS="$SWAY_EXTRA_ARGS --unsupported-gpu"
   '';
   xdg.configFile."sway/config.d/60-bindings-screenshot.conf".text = ''
-    # Print é definido em config.keybindings para abrir o Flameshot.
-    bindsym Alt+Print exec grimshot save active
-    bindsym Ctrl+Print exec grimshot save area
+    # Os atalhos de captura são definidos em common/sway.nix.
   '';
 
   xdg.configFile."sway/config.d/90-swayidle.conf".text = ''
-    # A sessão usa o swayidle definido em extraConfig.
+    # A sessão usa o serviço swayidle do Home Manager.
+  '';
+  xdg.configFile."sway/config.d/90-bar.conf".text = ''
+    # A sessão usa a Waybar definida em common/waybar.nix.
   '';
 
   xdg.configFile."xdg-desktop-portal/sway-portals.conf".text = ''
@@ -52,71 +51,25 @@ in
     org.freedesktop.impl.portal.Screenshot=wlr
     org.freedesktop.impl.portal.ScreenCast=wlr
   '';
-  programs.fuzzel = {
-    enable = true;
 
-    settings = {
-      main = {
-        "icons-enabled" = true;
-        width = 45;
-        lines = 10;
-        "horizontal-pad" = 16;
-        "vertical-pad" = 12;
-        "inner-pad" = 10;
-        "line-height" = 22;
-        border-radius = 12;
-      };
+  services.swayidle.timeouts = lib.mkAfter [
+    {
+      timeout = 1800;
+      command = "${pkgs.systemd}/bin/systemd-ac-power || ${pkgs.systemd}/bin/systemctl suspend";
+    }
+  ];
 
-      colors = {
-        background = "1e1e2ee6";
-        text = "cdd6f4ff";
-        prompt = "89b4faff";
-        placeholder = "6c7086ff";
-        input = "cdd6f4ff";
-        match = "f9e2afff";
-        selection = "313244ff";
-        "selection-text" = "cdd6f4ff";
-        "selection-match" = "f38ba8ff";
-        border = "89b4faff";
-      };
-
-      border = {
-        width = 2;
-      };
-    };
-  };
   wayland.windowManager.sway = {
-    enable = true;
-    package = null;
-    systemd.enable = true;
-
     config = {
-      modifier = mod;
-      terminal = "ghostty";
-      menu = "${pkgs.fuzzel}/bin/fuzzel";
-      workspaceLayout = "tabbed";
-      focus.wrapping = "workspace";
-      bars = [ ];
-      window = {
-        titlebar = false;
-        border = 3;
-        hideEdgeBorders = "--i3 both";
-        commands = [
-          {
-            # O título pode chegar depois que a janela remota for criada.
-            criteria = watchtowerWindow;
-            command = moveWatchtowerWindow;
-          }
-        ];
-      };
-      gaps = {
-        smartBorders = "on";
-        smartGaps = "on";
-      };
-      input."type:keyboard".xkb_layout = "br";
+      window.commands = [
+        {
+          # O título pode chegar depois que a janela remota for criada.
+          criteria = watchtowerWindow;
+          command = moveWatchtowerWindow;
+        }
+      ];
 
       output = {
-        "*".bg = "${../../assets/wallpapers/forest.jpg} fill";
         "eDP-1" = {
           mode = "1920x1080@60Hz";
           position = "0 0";
@@ -126,7 +79,6 @@ in
           position = "1920 0";
         };
       };
-
       bindswitches = {
         "lid:on" = {
           locked = true;
@@ -141,46 +93,11 @@ in
         };
       };
 
-      assigns = {
-        "1" = [
-          { app_id = "org.mozilla.firefox"; }
-          { app_id = "ai-voice-usage"; }
-        ];
-        "9" = [ { app_id = "org.mozilla.thunderbird"; } ];
-        "10" = [
-          { app_id = "org.telegram.desktop"; }
-          { app_id = "com.rtosta.zapzap"; }
-          { app_id = "spotify"; }
-        ];
-      };
-
-      startup = map (command: { inherit command; }) [
-        "firefox"
-        "flatpak run org.mozilla.thunderbird"
-        "flatpak run org.telegram.desktop"
-        "flatpak run com.rtosta.zapzap"
-        "${pkgs.flatpak}/bin/flatpak run com.vocalinux.Vocalinux --start-minimized"
-        "ai-voice-usage"
-      ];
-
-      keybindings = lib.mkOptionDefault {
-        "--no-repeat ${mod}+Shift+v" = "exec --no-startup-id ${pkgs.flatpak}/bin/flatpak run com.vocalinux.Vocalinux --toggle";
-        "${mod}+Return" = "exec env GTK_IM_MODULE=simple ghostty --gtk-single-instance=false";
-        "${mod}+q" = "kill";
-        "${mod}+Shift+q" = null;
-        "Print" = "exec flameshot gui";
-        "${mod}+z" = "exec woomer";
-        "${mod}+Shift+p" = "exec swaymsg -t command";
-      };
     };
 
     extraConfig = ''
       set $mod ${mod}
       exec ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
-      exec swayidle -w \
-        timeout 1800 'swaylock -f' \
-        timeout 1800 'systemd-ac-power || systemctl suspend' \
-        before-sleep 'swaylock -f'
 
       include '$(/usr/libexec/sway/layered-include "/usr/share/sway/config.d/*.conf" "/etc/sway/config.d/*.conf" "''${XDG_CONFIG_HOME:-$HOME/.config}/sway/config.d/*.conf")'
     '';

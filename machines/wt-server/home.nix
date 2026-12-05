@@ -1,10 +1,14 @@
-{ ... }:
+{ pkgs, ... }:
 {
   imports = [
     ../common/cli.nix
     ../common/git.nix
     ../common/zsh.nix
+    ../common/ssh.nix
+    ../common/sway.nix
   ];
+
+  home.packages = [ pkgs.firefox ];
 
   home.username = "vinicius";
   home.homeDirectory = "/home/vinicius";

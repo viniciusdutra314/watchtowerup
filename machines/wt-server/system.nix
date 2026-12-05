@@ -8,6 +8,7 @@
     ./users.nix
     ./virtualisation.nix
     ./incus.nix
+    ./sway.nix
   ];
 
   nix.settings.experimental-features = [
@@ -68,6 +69,12 @@
   programs.git.enable = false;
 
   programs.nix-ld.enable = true;
+
+  services.flatpak.enable = true;
+  services.pipewire = {
+    enable = true;
+    pulse.enable = true;
+  };
 
   system.copySystemConfiguration = false;
   system.stateVersion = "26.05"; # Don't change it

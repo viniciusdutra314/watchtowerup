@@ -28,6 +28,10 @@
       };
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       homeManager = home-manager.packages.x86_64-linux.home-manager;
+      desktopModules = [
+        nix-flatpak.homeManagerModules.nix-flatpak
+        { home.packages = [ ai-voice-usage.packages.${pkgs.stdenv.hostPlatform.system}.default ]; }
+      ];
       checksFor = prefix: build:
         nixpkgs.lib.mapAttrs' (name: config: nixpkgs.lib.nameValuePair "${prefix}-${name}" (build config));
     in
@@ -35,11 +39,7 @@
       homeConfigurations."vinicius@wt-laptop" = home-manager.lib.homeManagerConfiguration {
         extraSpecialArgs = sharedArgs;
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
-        modules = [
-           nix-flatpak.homeManagerModules.nix-flatpak
-          { home.packages = [ ai-voice-usage.packages.${pkgs.stdenv.hostPlatform.system}.default ]; }
-          ./machines/wt-laptop/home.nix
-        ];
+        modules = desktopModules ++ [ ./machines/wt-laptop/home.nix ];
       };
       homeConfigurations."vinicius@wt-devbox" = home-manager.lib.homeManagerConfiguration {
         extraSpecialArgs = sharedArgs;
@@ -55,6 +55,7 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.extraSpecialArgs = sharedArgs;
+            home-manager.sharedModules = desktopModules;
             home-manager.users.vinicius = import ./machines/wt-server/home.nix;
           }
         ];

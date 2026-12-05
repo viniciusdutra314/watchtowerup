@@ -13,10 +13,6 @@
   home.stateVersion = "26.05";
   programs.home-manager.enable = true;
 
-  xdg.configFile."sway/config.d/90-bar.conf".text = ''
-    # Waybar iniciada pelo Home Manager/Sway.
-    # Desativa a barra padrão do Fedora.
-  '';
   targets.genericLinux.enable = true; # make GPU acceleration work
   # Mantenha a versão em sincronia com o driver instalado no Fedora.
   targets.genericLinux.gpu.nvidia = {
@@ -24,7 +20,6 @@
     version = "620.70.06";
     sha256 = "sha256-KRGOOr0IwHVZvMo9nHYjjQOUkK8DYqLlvPy+cgSv1LE=";
   };
-  home.sessionVariables.GTK_IM_MODULE = "simple"; # make ~ work in ghostty
 
   home.file = let
     calculator = {
@@ -41,22 +36,16 @@
     "$HOME/.juliaup/bin"
   ];
 
-  home.packages = with pkgs; [
-    flatpak
-    flameshot
-    woomer
-  ];
+  home.packages = [ pkgs.flatpak ];
 
   imports = [
     ../common/git.nix
+    ../common/sway.nix
     ./sway.nix
     ../common/zsh.nix
-    ./ssh.nix
-    ./waybar.nix
+    ../common/ssh.nix
     ../common/develop.nix
     ../common/cli.nix
-    ../common/develop-desktop.nix
     ./commands.nix
-    ./flatpaks.nix
   ];
 }

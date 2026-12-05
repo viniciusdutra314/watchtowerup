@@ -2,9 +2,34 @@
 
 let
   mod = config.wayland.windowManager.sway.config.modifier;
+  lockScreen = "${pkgs.swaylock}/bin/swaylock -f";
 in
 {
-  home.packages = [ pkgs.nwg-displays ];
+  imports = [
+    ./develop-desktop.nix
+    ./flatpaks.nix
+    ./waybar.nix
+  ];
+
+  home.packages = with pkgs; [
+    flameshot
+    nwg-displays
+    woomer
+  ];
+
+  home.sessionVariables.GTK_IM_MODULE = "simple"; # make ~ work in ghostty
+
+  services.swayidle = {
+    enable = true;
+    systemdTargets = [ "sway-session.target" ];
+    timeouts = [
+      {
+        timeout = 1800;
+        command = lockScreen;
+      }
+    ];
+    events.before-sleep = lockScreen;
+  };
 
   programs.fuzzel = {
     enable = true;
@@ -46,6 +71,7 @@ in
 
     config = {
       modifier = "Mod4";
+      terminal = "ghostty";
       menu = "${pkgs.fuzzel}/bin/fuzzel";
       workspaceLayout = "tabbed";
       focus.wrapping = "workspace";
@@ -61,9 +87,37 @@ in
       input."type:keyboard".xkb_layout = "br";
       output."*".bg = "${../../assets/wallpapers/forest.jpg} fill";
 
+      assigns = {
+        "1" = [
+          { app_id = "^(org\\.mozilla\\.)?firefox$"; }
+          { app_id = "ai-voice-usage"; }
+        ];
+        "9" = [ { app_id = "org.mozilla.thunderbird"; } ];
+        "10" = [
+          { app_id = "org.telegram.desktop"; }
+          { app_id = "com.rtosta.zapzap"; }
+          { app_id = "spotify"; }
+        ];
+      };
+
+      startup = map (command: { inherit command; }) [
+        "firefox"
+        "flatpak run org.mozilla.thunderbird"
+        "flatpak run org.telegram.desktop"
+        "flatpak run com.rtosta.zapzap"
+        "${pkgs.flatpak}/bin/flatpak run com.vocalinux.Vocalinux --start-minimized"
+        "ai-voice-usage"
+      ];
+
       keybindings = lib.mkOptionDefault {
+        "--no-repeat ${mod}+Shift+v" = "exec --no-startup-id ${pkgs.flatpak}/bin/flatpak run com.vocalinux.Vocalinux --toggle";
+        "${mod}+Return" = "exec env GTK_IM_MODULE=simple ghostty --gtk-single-instance=false";
         "${mod}+q" = "kill";
         "${mod}+Shift+q" = null;
+        "Print" = "exec flameshot gui";
+        "Alt+Print" = "exec grimshot save active";
+        "Ctrl+Print" = "exec grimshot save area";
+        "${mod}+z" = "exec woomer";
         "${mod}+Shift+p" = "exec swaymsg -t command";
       };
     };
