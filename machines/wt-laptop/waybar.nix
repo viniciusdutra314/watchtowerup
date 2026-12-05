@@ -3,21 +3,50 @@
 let
   icon = glyph: "<span font_family='Font Awesome 7 Free Solid'>${glyph}</span>";
 
-  watchtowerStatus = pkgs.writeShellScript "watchtower-status" ''
+  tailscaleStatus = pkgs.writeShellScript "waybar-tailscale-status" ''
     if ! status="$(${pkgs.coreutils}/bin/timeout 2s ${pkgs.tailscale}/bin/tailscale status --json 2>/dev/null)" ||
-      ! echo "$status" | ${pkgs.jq}/bin/jq -e '.BackendState == "Running"' >/dev/null 2>&1; then
-      echo '{"text":"WT ?","class":"unknown","tooltip":"Tailscale indisponível"}'
-    elif ! echo "$status" | ${pkgs.jq}/bin/jq -e \
-      'any(.Peer[]?; .HostName == "watchtower")' >/dev/null 2>&1; then
-      echo '{"text":"WT ?","class":"unknown","tooltip":"Watchtower ausente da lista de peers do Tailscale"}'
-    # A resposta via DERP também confirma conectividade; Online só reflete o control plane.
-    elif ${pkgs.coreutils}/bin/timeout 3s ${pkgs.tailscale}/bin/tailscale ping \
-      --c 2 --timeout 1s --until-direct=false watchtower \
-      >/dev/null 2>&1; then
-      echo '{"text":"WT ●","class":"online","tooltip":"Watchtower respondeu ao ping do Tailscale"}'
-    else
-      echo '{"text":"WT ●","class":"offline","tooltip":"Watchtower não respondeu ao ping do Tailscale"}'
+      ! nodes="$(${pkgs.jq}/bin/jq -ce '
+        select(.BackendState == "Running")
+        | [.Peer[]?] as $peers
+        | ["watchtower", "wt-devbox", "wt-server"]
+        | map(. as $name
+          | (first($peers[] | select((.DNSName // "" | split(".")[0]) == $name))
+             // first($peers[] | select(.HostName == $name)) // null) as $peer
+          | {name: $name, present: ($peer != null), online: $peer.Online, ip: $peer.TailscaleIPs[0]})
+      ' <<< "$status" 2>/dev/null)"; then
+      echo '{"text":"Tailscale ?/3","class":"unknown","tooltip":"Tailscale indisponível"}'
+      exit 0
     fi
+
+    watchtower_ip="$(${pkgs.jq}/bin/jq -r '.[] | select(.name == "watchtower") | .ip // empty' <<< "$nodes")"
+    ping_result=""
+    if [ -n "$watchtower_ip" ]; then
+      # Uma resposta via DERP também confirma conectividade.
+      if ${pkgs.coreutils}/bin/timeout 3s ${pkgs.tailscale}/bin/tailscale ping \
+        --c 2 --timeout 1s --until-direct=false "$watchtower_ip" >/dev/null 2>&1; then
+        ping_result="respondeu"
+      else
+        ping_result="sem resposta"
+      fi
+    fi
+
+    ${pkgs.jq}/bin/jq -c --arg ping "$ping_result" '
+      length as $total
+      | (map(select(.online == true)) | length) as $online
+      | {
+          text: "Tailscale \($online)/\($total)",
+          class: (if $online == 0 then "offline"
+                  elif $online == $total and $ping != "sem resposta" then "online"
+                  else "partial" end),
+          tooltip: (map(
+            (if .online == true then "<span foreground=\"#a6d189\">●</span> \(.name) · online"
+             elif .present then "<span foreground=\"#a5adce\">●</span> \(.name) · offline"
+             else "<span foreground=\"#e5c890\">●</span> \(.name) · ausente" end)
+            + (if .ip then " · \(.ip | @html)" else "" end)
+            + (if .name == "watchtower" and $ping != "" then " · ping: \($ping)" else "" end)
+          ) | join("\n"))
+        }
+    ' <<< "$nodes"
   '';
 in
 {
@@ -52,7 +81,7 @@ in
 };
 
       modules-right = [
-        "custom/watchtower"
+        "custom/tailscale"
         "cpu"
         "memory"
         "pulseaudio"
@@ -70,8 +99,8 @@ in
 
       "sway/window".max-length = 40;
 
-      "custom/watchtower" = {
-        exec = watchtowerStatus;
+      "custom/tailscale" = {
+        exec = tailscaleStatus;
         return-type = "json";
         interval = 5;
       };
@@ -180,7 +209,7 @@ in
 
       #window, #cpu, #memory, #pulseaudio,
       #power-profiles-daemon, #battery, #tray,
-      #clock, #custom-watchtower {
+      #clock, #custom-tailscale {
         padding: 0 7px;
       }
 
@@ -207,9 +236,9 @@ in
         padding-left: 12px;
       }
 
-      #custom-watchtower.online { color: @green; }
-      #custom-watchtower.offline { color: @red; }
-      #custom-watchtower.unknown { color: @yellow; }
+      #custom-tailscale.online { color: @green; }
+      #custom-tailscale.offline { color: @red; }
+      #custom-tailscale.partial, #custom-tailscale.unknown { color: @yellow; }
     '';
   };
 

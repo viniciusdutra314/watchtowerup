@@ -22,6 +22,7 @@
       { appId = "com.vocalinux.Vocalinux"; origin = "vocahq"; }
       "org.audacityteam.Audacity"
       "org.mozilla.thunderbird"
+      "com.google.Chrome"
       "com.spotify.Client"
       "org.gnome.Boxes"
       "com.github.tchx84.Flatseal"

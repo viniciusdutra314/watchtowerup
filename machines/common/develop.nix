@@ -27,6 +27,7 @@
     ninja
     nixd
     nixfmt
+    runpodctl
     rustup
     texliveFull
     typst
