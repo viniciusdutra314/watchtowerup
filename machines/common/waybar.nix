@@ -7,18 +7,20 @@ let
     if ! status="$(${pkgs.coreutils}/bin/timeout 2s ${pkgs.tailscale}/bin/tailscale status --json 2>/dev/null)" ||
       ! nodes="$(${pkgs.jq}/bin/jq -ce '
         select(.BackendState == "Running")
-        | [.Peer[]?] as $peers
+        | ([.Self | select(. != null) | . + {local: true}]
+           + [.Peer[]? | . + {local: false}]) as $peers
         | ["watchtower", "wt-devbox", "wt-server"]
         | map(. as $name
           | (first($peers[] | select((.DNSName // "" | split(".")[0]) == $name))
              // first($peers[] | select(.HostName == $name)) // null) as $peer
-          | {name: $name, present: ($peer != null), online: $peer.Online, ip: $peer.TailscaleIPs[0]})
+          | {name: $name, present: ($peer != null), local: ($peer.local == true),
+             online: ($peer.local == true or $peer.Online == true), ip: $peer.TailscaleIPs[0]})
       ' <<< "$status" 2>/dev/null)"; then
       echo '{"text":"Tailscale ?/3","class":"unknown","tooltip":"Tailscale indisponível"}'
       exit 0
     fi
 
-    watchtower_ip="$(${pkgs.jq}/bin/jq -r '.[] | select(.name == "watchtower") | .ip // empty' <<< "$nodes")"
+    watchtower_ip="$(${pkgs.jq}/bin/jq -r '.[] | select(.name == "watchtower" and (.local | not)) | .ip // empty' <<< "$nodes")"
     ping_result=""
     if [ -n "$watchtower_ip" ]; then
       # Uma resposta via DERP também confirma conectividade.
@@ -43,6 +45,7 @@ let
              elif .present then "<span foreground=\"#a5adce\">●</span> \(.name) · offline"
              else "<span foreground=\"#e5c890\">●</span> \(.name) · ausente" end)
             + (if .ip then " · \(.ip | @html)" else "" end)
+            + (if .local then " · esta máquina" else "" end)
             + (if .name == "watchtower" and $ping != "" then " · ping: \($ping)" else "" end)
           ) | join("\n"))
         }

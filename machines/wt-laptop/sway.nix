@@ -9,13 +9,13 @@ let
   mod = config.wayland.windowManager.sway.config.modifier;
   watchtowerTitle = "(^| [-—] |/)(?i:watchtowerup)($|[[:space:]])";
   watchtowerWindow = {
-    app_id = "^codium$";
+    app_id = "^code$";
     title = watchtowerTitle;
   };
   watchtowerCriteria = ''[app_id="${watchtowerWindow.app_id}" title="${watchtowerWindow.title}"]'';
   swaymsg = "${pkgs.sway}/bin/swaymsg";
   moveWatchtowerWindow = "move container to workspace number 5";
-  openWatchtower = "${pkgs.vscodium}/bin/codium --ozone-platform=wayland --folder-uri vscode-remote://ssh-remote+wt-devbox/mnt/wt-core/watchtowerup";
+  openWatchtower = "${pkgs.vscode}/bin/code --ozone-platform=wayland --folder-uri vscode-remote://ssh-remote+wt-devbox/mnt/wt-core/watchtowerup";
   watchtowerLauncher = pkgs.writeShellScript "open-watchtowerup" ''
     if [ -z "$SWAYSOCK" ]; then
       exec ${openWatchtower}

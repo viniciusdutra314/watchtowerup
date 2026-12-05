@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   imports = [
+    ../common/commands.nix
     ../common/cli.nix
     ../common/git.nix
     ../common/zsh.nix

@@ -1,5 +1,7 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
+  nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "vscode";
+
   imports = [
     ./hardware-configuration.nix
     ./boot.nix

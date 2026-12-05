@@ -9,9 +9,9 @@
     terminal = false;
   };
 
-  programs.vscodium = {
+  programs.vscode = {
     enable = true;
-    package = pkgs.vscodium;
+    package = pkgs.vscode;
     mutableExtensionsDir = true;
   };
   programs.ghostty = {

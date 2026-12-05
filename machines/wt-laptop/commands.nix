@@ -1,5 +1,5 @@
 
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 let
   iconsDirectory = ../../assets/icons;
@@ -9,17 +9,7 @@ let
     rsvg-convert --output "$out" ${iconsDirectory}/over-engineering-calculator.svg
   '';
 
-  terminalLauncher = title: command:
-    let
-      script = pkgs.writeShellScript "${title}-launcher" ''
-        ${command}
-        result=$?
-        printf '\nComando finalizado (código %s).\n' "$result"
-        read -r -p 'Pressione Enter para fechar… ' || true
-        exit "$result"
-      '';
-    in
-    "${pkgs.ghostty}/bin/ghostty --gtk-single-instance=false --title=${title} -e ${script}";
+  terminalLauncher = import ../common/terminal-launcher.nix { inherit pkgs; };
 
   confirm = label: command:
     pkgs.writeShellScript "wt-confirm-action" ''
@@ -36,18 +26,10 @@ let
     '';
 in
 {
-  programs.vscodium.profiles.default.extensions = [
-    (pkgs.vscode-utils.buildVscodeMarketplaceExtension rec {
-      mktplcRef = {
-        publisher = "jeanp413";
-        name = "open-remote-ssh";
-        version = "0.6.2";
-      };
-      vsix = pkgs.fetchurl {
-        url = "https://open-vsx.org/api/jeanp413/open-remote-ssh/${mktplcRef.version}/file/jeanp413.open-remote-ssh-${mktplcRef.version}.vsix";
-        hash = "sha256-DvlV63bVU2Y74W4noYFPpOyl+XYMvHyVh05IXH8zYkg=";
-      };
-    })
+  imports = [ ../common/commands.nix ];
+
+  programs.vscode.profiles.default.extensions = [
+    pkgs.vscode-extensions.ms-vscode-remote.remote-ssh
   ];
 
   xdg.desktopEntries = {
@@ -70,23 +52,7 @@ in
       settings.Keywords = "calculadora;calculator;engenharia;automação;overengineering;";
     };
 
-    watchtowerup = {
-      name = "watchtowerup";
-      comment = "Editar configurações no VSCodium · vinicius@wt-devbox · workspace 5";
-      icon = "${iconsDirectory}/watchtowerup.svg";
-      categories = [ "Development" ];
-      settings.Keywords = "watchtower;watchtowerup;vscodium;nix;configuração;";
-    };
-
-    wt-home-manager-switch = {
-      name = "home-manager";
-      comment = "Aplicar a configuração do usuário neste computador";
-      icon = "${iconsDirectory}/home-manager.svg";
-      exec = terminalLauncher "home-manager"
-        "${config.home.profileDirectory}/bin/home-manager switch --flake /mnt/wt-core/watchtowerup";
-      categories = [ "System" ];
-      settings.Keywords = "home-manager;switch;nix;aplicar;configuração;";
-    };
+    watchtowerup.comment = "Editar configurações no VS Code · vinicius@wt-devbox · workspace 5";
 
     wt-shutdown = {
       name = "shutdown";
@@ -121,6 +87,4 @@ in
     };
   };
 
-  programs.fuzzel.settings.main.fields =
-    "filename,name,generic,keywords";
 }
