@@ -68,6 +68,7 @@
   console.keyMap = "br-abnt2";
 
   environment.systemPackages = with pkgs; [
+    file
     usbutils
     qemu
     python314

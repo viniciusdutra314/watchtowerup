@@ -10,20 +10,6 @@ let
   '';
 
   terminalLauncher = import ../common/desktop/terminal-launcher.nix { inherit pkgs; };
-
-  confirm = label: command:
-    pkgs.writeShellScript "wt-confirm-action" ''
-      choice="$(
-        printf '%s\n' "Cancelar" "Confirmar" |
-          ${pkgs.fuzzel}/bin/fuzzel \
-            --dmenu \
-            --prompt "${label}? " \
-            --lines 2
-      )" || exit 0
-
-      [ "$choice" = "Confirmar" ] || exit 0
-      exec ${command}
-    '';
 in
 {
   programs.vscode.profiles.default.extensions = [
@@ -51,38 +37,6 @@ in
     };
 
     watchtowerup.comment = "Editar configurações no VS Code · vinicius@wt-devbox · workspace 5";
-
-    wt-shutdown = {
-      name = "shutdown";
-      icon = "system-shutdown";
-      exec = "${confirm "Desligar" "${pkgs.systemd}/bin/systemctl poweroff"}";
-      categories = [ "System" ];
-      settings.Keywords = "poweroff;shutdown;energia;";
-    };
-
-    wt-reboot = {
-      name = "reboot";
-      icon = "system-reboot";
-      exec = "${confirm "Reiniciar" "${pkgs.systemd}/bin/systemctl reboot"}";
-      categories = [ "System" ];
-      settings.Keywords = "restart;reboot;energia;";
-    };
-
-    wt-suspend = {
-      name = "suspend";
-      icon = "system-suspend";
-      exec = "${pkgs.systemd}/bin/systemctl suspend";
-      categories = [ "System" ];
-      settings.Keywords = "sleep;suspend;energia;";
-    };
-
-    wt-logout = {
-      name = "logout";
-      icon = "system-log-out";
-      exec = "${confirm "Sair do Sway" "${pkgs.sway}/bin/swaymsg exit"}";
-      categories = [ "System" ];
-      settings.Keywords = "logout;sair;energia;";
-    };
   };
 
 }

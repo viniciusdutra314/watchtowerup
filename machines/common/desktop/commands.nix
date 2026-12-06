@@ -3,6 +3,20 @@
 let
   iconsDirectory = ../../../assets/icons;
   terminalLauncher = import ./terminal-launcher.nix { inherit pkgs; };
+  confirmDesktopAction = label: command:
+    pkgs.writeShellScript "wt-confirm-action" ''
+      choice="$(
+        printf '%s\n' "Cancelar" "Confirmar" |
+          ${pkgs.fuzzel}/bin/fuzzel \
+            --dmenu \
+            --prompt "${label}? " \
+            --lines 2
+      )" || exit 0
+
+      [ "$choice" = "Confirmar" ] || exit 0
+      exec ${command}
+    '';
+
   applyCommand =
     if osConfig != null then
       "/run/wrappers/bin/sudo /run/current-system/sw/bin/nixos-rebuild switch --flake /mnt/wt-core/watchtowerup#${osConfig.networking.hostName}"
@@ -11,6 +25,38 @@ let
 in
 {
   xdg.desktopEntries = {
+    wt-shutdown = {
+      name = "shutdown";
+      icon = "system-shutdown";
+      exec = "${confirmDesktopAction "Desligar" "${pkgs.systemd}/bin/systemctl poweroff"}";
+      categories = [ "System" ];
+      settings.Keywords = "poweroff;shutdown;energia;";
+    };
+
+    wt-reboot = {
+      name = "reboot";
+      icon = "system-reboot";
+      exec = "${confirmDesktopAction "Reiniciar" "${pkgs.systemd}/bin/systemctl reboot"}";
+      categories = [ "System" ];
+      settings.Keywords = "restart;reboot;energia;";
+    };
+
+    wt-suspend = {
+      name = "suspend";
+      icon = "system-suspend";
+      exec = "${pkgs.systemd}/bin/systemctl suspend";
+      categories = [ "System" ];
+      settings.Keywords = "sleep;suspend;energia;";
+    };
+
+    wt-logout = {
+      name = "logout";
+      icon = "system-log-out";
+      exec = "${confirmDesktopAction "Sair do Sway" "${pkgs.sway}/bin/swaymsg exit"}";
+      categories = [ "System" ];
+      settings.Keywords = "logout;sair;energia;";
+    };
+
     watchtowerup = {
       name = "watchtowerup";
       comment = lib.mkDefault "Editar as configurações locais no VS Code";
