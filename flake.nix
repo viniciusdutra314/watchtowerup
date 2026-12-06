@@ -47,7 +47,7 @@
         modules = [ ./machines/wt-devbox/home.nix ];
       };
       nixosConfigurations.wt-server = nixpkgs.lib.nixosSystem {
-        specialArgs = sharedArgs;
+        specialArgs = sharedArgs // { inherit desktopModules; };
         system = "x86_64-linux";
         modules = [
           ./machines/wt-server/system.nix
@@ -56,11 +56,6 @@
             home-manager.useGlobalPkgs = true;
             home-manager.extraSpecialArgs = sharedArgs;
             home-manager.users.vinicius = import ./machines/wt-server/home.nix;
-
-            specialisation.desktop.configuration = {
-              imports = [ ./machines/wt-server/desktop.nix ];
-              home-manager.sharedModules = desktopModules;
-            };
           }
         ];
       };

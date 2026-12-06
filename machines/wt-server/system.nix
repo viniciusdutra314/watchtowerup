@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ desktopModules, lib, pkgs, ... }:
 {
   nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "vscode";
 
@@ -13,6 +13,11 @@
   ];
 
   systemd.defaultUnit = lib.mkDefault "multi-user.target";
+
+  specialisation.desktop.configuration = {
+    imports = [ ./desktop.nix ];
+    home-manager.sharedModules = desktopModules;
+  };
 
   nix.settings.experimental-features = [
     "nix-command"

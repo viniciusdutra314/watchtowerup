@@ -14,6 +14,7 @@
     ncurses
     neovim
     onefetch
+    tokei
     psmisc
     ripgrep
     tmux

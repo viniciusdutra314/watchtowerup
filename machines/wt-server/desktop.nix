@@ -3,6 +3,7 @@
   system.nixos.tags = [ "desktop" ];
   systemd.defaultUnit = "graphical.target";
 
+  home-manager.backupFileExtension = "hm-backup";
   home-manager.users.vinicius = {
     imports = [ ../common/desktop.nix ];
     home.packages = [ pkgs.firefox ];

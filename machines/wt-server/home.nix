@@ -6,6 +6,7 @@
     ../common/git.nix
     ../common/zsh.nix
     ../common/ssh.nix
+    ../common/develop.nix
   ];
 
   home.username = "vinicius";

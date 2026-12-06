@@ -22,14 +22,12 @@
     jujutsu
     just
     lldb
-    (lib.lowPrio mojo-bin)
     ninja
     nixd
     nixfmt
     runpodctl
     rustup
     texliveFull
-    tokei
     typst
     uv
     zig
