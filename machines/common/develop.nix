@@ -10,7 +10,6 @@
     "$HOME/.juliaup/bin"
   ];
   home.packages = with pkgs; [
-    cloc
     cmake
     direnv
     gdb
@@ -30,6 +29,7 @@
     runpodctl
     rustup
     texliveFull
+    tokei
     typst
     uv
     zig

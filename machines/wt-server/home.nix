@@ -1,12 +1,12 @@
 { pkgs, ... }:
 {
   imports = [
-    ../common/commands.nix
     ../common/cli.nix
+    ../common/spellchecker.nix
     ../common/git.nix
     ../common/zsh.nix
     ../common/ssh.nix
-    ../common/sway.nix
+    ../common/desktop.nix
   ];
 
   home.packages = [ pkgs.firefox ];

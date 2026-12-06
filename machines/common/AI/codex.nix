@@ -8,7 +8,7 @@
 
   options.watchtower.codex.configFile = lib.mkOption {
     type = lib.types.str;
-    default = "/mnt/wt-core/watchtowerup/machines/common/codex/config.toml";
+    default = "/mnt/wt-core/watchtowerup/machines/common/AI/codex/config.toml";
     description = "Absolute path to the writable Codex config in the local Watchtower checkout.";
   };
 

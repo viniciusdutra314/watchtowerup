@@ -36,16 +36,15 @@
     "$HOME/.juliaup/bin"
   ];
 
-  home.packages = [ pkgs.flatpak ];
-
   imports = [
     ../common/git.nix
-    ../common/sway.nix
+    ../common/desktop.nix
     ./sway.nix
     ../common/zsh.nix
     ../common/ssh.nix
     ../common/develop.nix
     ../common/cli.nix
+    ../common/spellchecker.nix
     ./commands.nix
   ];
 }

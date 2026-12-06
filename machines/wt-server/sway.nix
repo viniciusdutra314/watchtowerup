@@ -10,5 +10,17 @@
     ];
   };
 
+  services.greetd = {
+    enable = true;
+    useTextGreeter = true;
+    settings = {
+      initial_session = {
+        command = "/run/current-system/sw/bin/sway";
+        user = "vinicius";
+      };
+      default_session.command = "${pkgs.greetd}/bin/agreety --cmd /run/current-system/sw/bin/sway";
+    };
+  };
+
   hardware.graphics.enable = true;
 }

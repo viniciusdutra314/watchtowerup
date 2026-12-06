@@ -1,0 +1,19 @@
+{ pkgs, ... }:
+{
+  imports = [
+    ./desktop/apps.nix
+    ./desktop/commands.nix
+    ./desktop/flatpaks.nix
+    ./desktop/sway.nix
+    ./desktop/waybar.nix
+  ];
+
+  gtk = {
+    enable = true;
+    colorScheme = "dark";
+    theme = {
+      name = "Adwaita-dark";
+      package = pkgs.gnome-themes-extra;
+    };
+  };
+}

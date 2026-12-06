@@ -28,3 +28,6 @@ status_line_use_colors = true
 
 [projects."/home/chloe/watchtower-up"]
 trust_level = "trusted"
+
+[projects."/mnt/wt-core/watchtowerup"]
+trust_level = "trusted"

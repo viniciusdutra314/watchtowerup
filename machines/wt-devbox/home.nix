@@ -5,7 +5,7 @@
     ../common/zsh.nix
     ../common/develop.nix
     ../common/cli.nix
-    ../common/codex.nix
+    ../common/AI.nix
   ];
   nixpkgs.config.allowUnfree = true;
   news.display = "silent";

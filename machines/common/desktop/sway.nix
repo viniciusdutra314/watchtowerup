@@ -5,12 +5,6 @@ let
   lockScreen = "${pkgs.swaylock}/bin/swaylock -f";
 in
 {
-  imports = [
-    ./develop-desktop.nix
-    ./flatpaks.nix
-    ./waybar.nix
-  ];
-
   home.packages = with pkgs; [
     flameshot
     nwg-displays
@@ -85,7 +79,7 @@ in
         smartGaps = "on";
       };
       input."type:keyboard".xkb_layout = "br";
-      output."*".bg = "${../../assets/wallpapers/forest.jpg} fill";
+      output."*".bg = "${../../../assets/wallpapers/forest.jpg} fill";
 
       assigns = {
         "1" = [

@@ -1,9 +1,12 @@
 { pkgs, ... }:
 {
   home.packages = with pkgs; [
-    _7zz
     bat
+    broot
     btop
+    duf
+    dust
+    eza
     fastfetch
     imagemagick
     jq
@@ -14,6 +17,7 @@
     psmisc
     ripgrep
     tmux
+    tlrc
     tree
     wget
     yt-dlp

@@ -35,14 +35,14 @@ in
     SWAY_EXTRA_ARGS="$SWAY_EXTRA_ARGS --unsupported-gpu"
   '';
   xdg.configFile."sway/config.d/60-bindings-screenshot.conf".text = ''
-    # Os atalhos de captura são definidos em common/sway.nix.
+    # Os atalhos de captura são definidos em common/desktop/sway.nix.
   '';
 
   xdg.configFile."sway/config.d/90-swayidle.conf".text = ''
     # A sessão usa o serviço swayidle do Home Manager.
   '';
   xdg.configFile."sway/config.d/90-bar.conf".text = ''
-    # A sessão usa a Waybar definida em common/waybar.nix.
+    # A sessão usa a Waybar definida em common/desktop/waybar.nix.
   '';
 
   xdg.configFile."xdg-desktop-portal/sway-portals.conf".text = ''

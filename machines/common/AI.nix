@@ -1,4 +1,4 @@
 { ... }:
 {
-  imports = [ ./codex.nix ];
+  imports = [ ./AI/codex.nix ];
 }

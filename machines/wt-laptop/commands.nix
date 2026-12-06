@@ -9,7 +9,7 @@ let
     rsvg-convert --output "$out" ${iconsDirectory}/over-engineering-calculator.svg
   '';
 
-  terminalLauncher = import ../common/terminal-launcher.nix { inherit pkgs; };
+  terminalLauncher = import ../common/desktop/terminal-launcher.nix { inherit pkgs; };
 
   confirm = label: command:
     pkgs.writeShellScript "wt-confirm-action" ''
@@ -26,8 +26,6 @@ let
     '';
 in
 {
-  imports = [ ../common/commands.nix ];
-
   programs.vscode.profiles.default.extensions = [
     pkgs.vscode-extensions.ms-vscode-remote.remote-ssh
   ];

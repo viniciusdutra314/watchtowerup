@@ -1,5 +1,7 @@
 { pkgs, ... }:
 {
+  home.packages = [ pkgs.qownnotes ];
+
   xdg.desktopEntries.ai-voice-usage = {
     name = "AI-VoiceUsage";
     comment = "Track ChatGPT Voice usage over the last 24 hours";

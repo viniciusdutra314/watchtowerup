@@ -1,7 +1,7 @@
 { config, lib, pkgs, osConfig ? null, ... }:
 
 let
-  iconsDirectory = ../../assets/icons;
+  iconsDirectory = ../../../assets/icons;
   terminalLauncher = import ./terminal-launcher.nix { inherit pkgs; };
   applyCommand =
     if osConfig != null then
