@@ -1,5 +1,19 @@
 { pkgs, ... }:
 {
+  system.nixos.tags = [ "desktop" ];
+  systemd.defaultUnit = "graphical.target";
+
+  home-manager.users.vinicius = {
+    imports = [ ../common/desktop.nix ];
+    home.packages = [ pkgs.firefox ];
+  };
+
+  services.flatpak.enable = true;
+  services.pipewire = {
+    enable = true;
+    pulse.enable = true;
+  };
+
   programs.sway = {
     enable = true;
     extraPackages = with pkgs; [

@@ -55,14 +55,22 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.extraSpecialArgs = sharedArgs;
-            home-manager.sharedModules = desktopModules;
             home-manager.users.vinicius = import ./machines/wt-server/home.nix;
+
+            specialisation.desktop.configuration = {
+              imports = [ ./machines/wt-server/desktop.nix ];
+              home-manager.sharedModules = desktopModules;
+            };
           }
         ];
       };
       checks.x86_64-linux =
         checksFor "home" (config: config.activationPackage) self.homeConfigurations
-        // checksFor "nixos" (config: config.config.system.build.toplevel) self.nixosConfigurations;
+        // checksFor "nixos" (config: config.config.system.build.toplevel) self.nixosConfigurations
+        // {
+          nixos-wt-server-desktop =
+            self.nixosConfigurations.wt-server.config.specialisation.desktop.configuration.system.build.toplevel;
+        };
 
       apps.x86_64-linux.home-manager = {
         type = "app";

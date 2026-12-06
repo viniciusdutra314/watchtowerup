@@ -3,6 +3,7 @@
   imports = [
     ./desktop/apps.nix
     ./desktop/commands.nix
+    ./desktop/default-apps.nix
     ./desktop/flatpaks.nix
     ./desktop/sway.nix
     ./desktop/waybar.nix

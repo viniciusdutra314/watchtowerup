@@ -29,6 +29,9 @@ let
   '';
 in
 {
+  # Use Fedora's swaylock so password authentication uses the host's PAM stack.
+  programs.swaylock.package = null;
+
   xdg.desktopEntries.watchtowerup.exec = "${watchtowerLauncher}";
 
   xdg.configFile."sway/environment".text = ''
