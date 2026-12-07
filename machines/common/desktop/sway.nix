@@ -116,6 +116,7 @@ in
       ];
 
       keybindings = lib.mkOptionDefault {
+        "--no-repeat ${mod}+Shift+m" = "exec ${pkgs.pulseaudio}/bin/pactl set-source-mute @DEFAULT_SOURCE@ toggle";
         "--no-repeat ${mod}+Shift+v" = "exec --no-startup-id ${pkgs.flatpak}/bin/flatpak run com.vocalinux.Vocalinux --toggle";
         "${mod}+Return" = "exec env GTK_IM_MODULE=simple ghostty --gtk-single-instance=false";
         "${mod}+q" = "kill";

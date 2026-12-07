@@ -119,8 +119,10 @@ in
       };
 
       pulseaudio = {
-        format = "${icon "{icon}"} {volume}%";
-        format-muted = "${icon ""} Mute";
+        format = "${icon "{icon}"} {volume}%  {format_source}";
+        format-muted = "${icon ""} Mute  {format_source}";
+        format-source = icon "";
+        format-source-muted = "<span foreground='#e78284'>${icon ""}</span>";
         format-icons.default = [
           ""
           ""

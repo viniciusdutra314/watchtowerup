@@ -1,7 +1,8 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   system.nixos.tags = [ "desktop" ];
   systemd.defaultUnit = "graphical.target";
+  environment.sessionVariables.DICPATH = config.home-manager.users.vinicius.home.sessionVariables.DICPATH;
 
   home-manager.backupFileExtension = "hm-backup";
   home-manager.users.vinicius = {
@@ -38,4 +39,6 @@
   };
 
   hardware.graphics.enable = true;
+  hardware.bluetooth.enable = true;
+  services.blueman.enable = true;
 }
