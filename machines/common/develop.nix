@@ -5,6 +5,7 @@
     nix-direnv.enable = true;
   };
   home.sessionVariables.JULIA_NUM_THREADS = "auto";
+  home.sessionVariables.JULIA_PROJECT = "@.";
   home.sessionPath = [
     "$HOME/.local/bin"
     "$HOME/.juliaup/bin"

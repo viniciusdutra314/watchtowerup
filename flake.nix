@@ -46,6 +46,11 @@
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
         modules = [ ./machines/wt-devbox/home.nix ];
       };
+      homeConfigurations."vinicius@wt-devbox-gpu" = home-manager.lib.homeManagerConfiguration {
+        extraSpecialArgs = sharedArgs;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        modules = [ ./machines/wt-devbox-gpu/home.nix ];
+      };
       nixosConfigurations.wt-server = nixpkgs.lib.nixosSystem {
         specialArgs = sharedArgs // { inherit desktopModules; };
         system = "x86_64-linux";

@@ -38,6 +38,7 @@ in
       profiles = [
         {
           name = "default";
+          config."limits.cpu" = "8";
           devices = {
             root = {
               type = "disk";
