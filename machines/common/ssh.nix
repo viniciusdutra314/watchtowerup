@@ -22,13 +22,25 @@
         IdentityFile = DefaultIdentityFile;
         IdentitiesOnly = true;
       };
-
+      wt-laptop = {
+        HostName = "wt-laptop";
+        User = "vinicius";
+        IdentityFile = DefaultIdentityFile;
+        IdentitiesOnly = true;
+      };
       wt-devbox = {
         HostName = "wt-devbox";
         User = "vinicius";
         IdentityFile = DefaultIdentityFile;
         IdentitiesOnly = true;
       };
+      wt-devbox-gpu = {
+        HostName = "wt-devbox-gpu";
+        User = "vinicius";
+        IdentityFile = DefaultIdentityFile;
+        IdentitiesOnly = true;
+      };
+
     };
   };
 }

@@ -17,6 +17,7 @@
     tokei
     psmisc
     ripgrep
+    sshfs
     tmux
     tlrc
     tree

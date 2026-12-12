@@ -9,6 +9,8 @@
     ./desktop/waybar.nix
   ];
 
+  home.packages = [ pkgs.comic-mono ];
+
   gtk = {
     enable = true;
     colorScheme = "dark";

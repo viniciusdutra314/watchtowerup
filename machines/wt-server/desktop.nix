@@ -7,7 +7,14 @@
   home-manager.backupFileExtension = "hm-backup";
   home-manager.users.vinicius = {
     imports = [ ../common/desktop.nix ];
-    home.packages = [ pkgs.firefox ];
+    home.packages = [
+      pkgs.firefox
+      pkgs.kdePackages.dolphin
+    ];
+    xdg.mimeApps = {
+      defaultApplications."inode/directory" = [ "org.kde.dolphin.desktop" ];
+      associations.added."inode/directory" = [ "org.kde.dolphin.desktop" ];
+    };
   };
 
   services.flatpak.enable = true;

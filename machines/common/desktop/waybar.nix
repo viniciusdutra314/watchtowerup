@@ -3,20 +3,21 @@
 let
   icon = glyph: "<span font_family='Font Awesome 7 Free Solid'>${glyph}</span>";
 
+  tailscaleHosts = [ "watchtower" "wt-devbox" "wt-devbox-gpu" "wt-server" ];
   tailscaleStatus = pkgs.writeShellScript "waybar-tailscale-status" ''
     if ! status="$(${pkgs.coreutils}/bin/timeout 2s ${pkgs.tailscale}/bin/tailscale status --json 2>/dev/null)" ||
       ! nodes="$(${pkgs.jq}/bin/jq -ce '
         select(.BackendState == "Running")
         | ([.Self | select(. != null) | . + {local: true}]
            + [.Peer[]? | . + {local: false}]) as $peers
-        | ["watchtower", "wt-devbox", "wt-server"]
+        | ${builtins.toJSON tailscaleHosts}
         | map(. as $name
           | (first($peers[] | select((.DNSName // "" | split(".")[0]) == $name))
              // first($peers[] | select(.HostName == $name)) // null) as $peer
           | {name: $name, present: ($peer != null), local: ($peer.local == true),
              online: ($peer.local == true or $peer.Online == true), ip: $peer.TailscaleIPs[0]})
       ' <<< "$status" 2>/dev/null)"; then
-      echo '{"text":"Tailscale ?/3","class":"unknown","tooltip":"Tailscale indisponível"}'
+      echo '{"text":"Tailscale ?/${toString (builtins.length tailscaleHosts)}","class":"unknown","tooltip":"Tailscale indisponível"}'
       exit 0
     fi
 

@@ -13,6 +13,7 @@
   home.packages = with pkgs; [
     cmake
     direnv
+    elan
     gdb
     gh
     ghc
