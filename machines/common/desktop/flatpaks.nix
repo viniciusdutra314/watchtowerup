@@ -42,6 +42,7 @@
       "org.telegram.desktop"
       "org.videolan.VLC"
       "com.rtosta.zapzap"
+      "rocks.shy.VacuumTube"
       "org.zotero.Zotero"
     ];
 
