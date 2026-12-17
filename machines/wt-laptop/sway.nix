@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -28,6 +29,7 @@ let
 in
 {
   home.packages = [
+    pkgs.brightnessctl
     pkgs.firefox
     pkgs.sway-contrib.grimshot
   ];
@@ -60,6 +62,17 @@ in
     ];
   };
 
+  programs.waybar.settings.mainBar = {
+    modules-right = lib.mkBefore [ "network" ];
+    network = {
+      interface = "wl*";
+      format-wifi = "<span font_family='Font Awesome 7 Free Solid'></span> {signalStrength}%";
+      tooltip-format-wifi = "{essid} · {ipaddr}";
+      format-disconnected = "Wi-Fi desconectado";
+      on-click = "${pkgs.networkmanagerapplet}/bin/nm-connection-editor";
+    };
+  };
+
   wayland.windowManager.sway = {
     extraOptions = [ "--unsupported-gpu" ];
     extraSessionCommands = ''
@@ -67,6 +80,16 @@ in
     '';
 
     config = {
+      keybindings = lib.mkOptionDefault {
+        XF86MonBrightnessUp = "exec ${pkgs.brightnessctl}/bin/brightnessctl -c backlight set +5%";
+        XF86MonBrightnessDown = "exec ${pkgs.brightnessctl}/bin/brightnessctl -c backlight set 5%-";
+      };
+
+      startup = [
+        { command = "${pkgs.blueman}/bin/blueman-applet"; }
+        { command = "${pkgs.networkmanagerapplet}/bin/nm-applet --indicator"; }
+      ];
+
       window.commands = [
         {
           # O título pode chegar depois que a janela remota for criada.

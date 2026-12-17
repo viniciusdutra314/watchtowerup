@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   nixpkgs.config.allowUnfree = true;
   nixpkgs.config = {
@@ -11,6 +11,10 @@
   home.username = "vinicius";
   home.homeDirectory = "/home/vinicius";
   home.stateVersion = "26.05";
+  home.packages = [
+    pkgs.blueman
+    pkgs.networkmanagerapplet
+  ];
   programs.home-manager.enable = true;
 
   targets.genericLinux.enable = true; # make GPU acceleration work
