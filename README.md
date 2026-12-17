@@ -6,7 +6,7 @@
 
 **watchtowerup** is my personal infrastructure configuration, built around **Nix Flakes**, **NixOS**, and **Home Manager** to keep machines and development environments reproducible.
 
-It manages configurations for my home server, virtual machines, containers and personal computers, everything is versioned in Git, while persistent data and secrets are kept separate from the repository.
+It manages configurations for my home server, virtual machines, containers, and personal computers. I keep the configurations in Git and store persistent data and secrets outside the repository.
 
 ### Bootstrapping
 
@@ -32,11 +32,19 @@ On `wt-server`, apply the NixOS configuration from the checkout root:
 sudo nixos-rebuild switch --flake '.'
 ```
 
+### Additional setup
+
+Each machine’s `EXTRA-SETUP.md` lists the setup tasks that Nix doesn’t cover.
+I switch Linux distributions often, and installation commands can change over
+time. The [`watchtowerup-extra-setup` skill](.agents/skills/watchtowerup-extra-setup/SKILL.md)
+identifies the host, checks its current state, and suggests commands for the
+remaining tasks.
+
 ### Chloe — AI Agent
 
 Chloe is the AI companion and development assistant integrated into the Watchtower ecosystem.
 
-The chloe/ directory contains the configuration and customization of AI agents, including reusable skills, behavioral instructions, and workflows for software development, research, and infrastructure management.
+The `chloe/` directory contains the configuration and customization of AI agents, including reusable skills, behavioral instructions, and workflows for software development, research, and infrastructure management.
 
 > [!NOTE]
 > Fun fact: Watchtower is a reference to the TV series Smallville, where Chloe Sullivan operates the Watchtower as a headquarters for coordinating the team.
