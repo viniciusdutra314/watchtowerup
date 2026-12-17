@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ ... }:
 {
   nixpkgs.config.allowUnfree = true;
   nixpkgs.config = {
@@ -14,11 +14,11 @@
   programs.home-manager.enable = true;
 
   targets.genericLinux.enable = true; # make GPU acceleration work
-  # Mantenha a versão em sincronia com o driver instalado no Fedora.
+  # Mantenha a versão em sincronia com o driver instalado no CachyOS.
   targets.genericLinux.gpu.nvidia = {
     enable = true;
-    version = "620.70.06";
-    sha256 = "sha256-KRGOOr0IwHVZvMo9nHYjjQOUkK8DYqLlvPy+cgSv1LE=";
+    version = "620.85.02";
+    sha256 = "sha256-fk2KHmkMo9S5vVZQ0ZRQuGTvlw600Kizp038uEOV5TQ=";
   };
 
   home.file = let

@@ -2,11 +2,6 @@
 
 let
   mod = config.wayland.windowManager.sway.config.modifier;
-  # Non-NixOS hosts use the distribution's locker and PAM libraries.
-  swaylock = if config.programs.swaylock.package == null
-    then "/usr/bin/swaylock"
-    else lib.getExe config.programs.swaylock.package;
-  lockScreen = "${swaylock} -f";
 in
 {
   home.packages = with pkgs; [
@@ -16,26 +11,6 @@ in
   ];
 
   home.sessionVariables.GTK_IM_MODULE = "simple"; # make ~ work in ghostty
-
-  programs.swaylock = {
-    enable = true;
-    settings = {
-      indicator-idle-visible = true;
-      show-failed-attempts = true;
-    };
-  };
-
-  services.swayidle = {
-    enable = true;
-    systemdTargets = [ "sway-session.target" ];
-    timeouts = [
-      {
-        timeout = 1800;
-        command = lockScreen;
-      }
-    ];
-    events.before-sleep = lockScreen;
-  };
 
   programs.fuzzel = {
     enable = true;
@@ -72,7 +47,6 @@ in
   };
   wayland.windowManager.sway = {
     enable = true;
-    package = null;
     systemd.enable = true;
 
     config = {

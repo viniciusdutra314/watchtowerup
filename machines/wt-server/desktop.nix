@@ -7,6 +7,7 @@
   home-manager.backupFileExtension = "hm-backup";
   home-manager.users.vinicius = {
     imports = [ ../common/desktop.nix ];
+    wayland.windowManager.sway.package = null;
     home.packages = [
       pkgs.firefox
       pkgs.kdePackages.dolphin
@@ -29,7 +30,6 @@
       foot
       sway-contrib.grimshot
       swayidle
-      swaylock
     ];
   };
 
