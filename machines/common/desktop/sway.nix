@@ -7,6 +7,7 @@ in
   home.packages = with pkgs; [
     flameshot
     nwg-displays
+    wl-clipboard
     woomer
   ];
 

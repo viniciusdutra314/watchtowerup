@@ -1,5 +1,7 @@
 { pkgs, ... }:
 {
+  imports = [ ./neovim.nix ];
+
   home.packages = with pkgs; [
     bat
     broot
@@ -12,7 +14,6 @@
     jq
     speedtest-cli
     ncurses
-    neovim
     onefetch
     tokei
     psmisc
