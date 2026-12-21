@@ -1,0 +1,40 @@
+---
+title: Watchtower
+description: Painel de serviços da Watchtower
+language: pt
+theme: dark
+color: slate
+headerStyle: clean
+cardStyle: hairline
+cardBlur: sm
+statusStyle: dot
+useEqualHeights: true
+hideVersion: true
+
+background:
+  image: https://raw.githubusercontent.com/viniciusdutra314/watchtowerup/f5c5aa81d5979b7fe1fb3f8ceacca36ab5f23a29/assets/watchtower-banner.jpg
+  opacity: 25
+
+quicklaunch:
+  searchDescriptions: true
+  hideInternetSearch: true
+  hideVisitURL: true
+  mobileButtonPosition: bottom-right
+
+layout:
+  Uso diário:
+    icon: mdi-home-outline
+    style: row
+    columns: 3
+  Biblioteca de mídia:
+    icon: mdi-filmstrip
+    style: row
+    columns: 3
+  Downloads e processamento:
+    icon: mdi-download-network-outline
+    style: row
+    columns: 3
+  Infraestrutura:
+    icon: mdi-server-network
+    style: row
+    columns: 2

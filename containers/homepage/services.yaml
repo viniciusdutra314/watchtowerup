@@ -1,0 +1,48 @@
+---
+- Uso diário:
+    - Jellyfin:
+        icon: jellyfin.png
+        href: http://watchtower.taile1ac8f.ts.net:8096/
+        siteMonitor: http://jellyfin:8096/health
+    - Immich:
+        icon: immich.png
+        href: http://watchtower.taile1ac8f.ts.net:2283/
+        siteMonitor: http://immich-server:2283/api/server/ping
+    - Radicale:
+        icon: radicale.png
+        href: http://watchtower.taile1ac8f.ts.net:5232/.web/
+        siteMonitor: http://radicale:5232/.web/
+
+- Biblioteca de mídia:
+    - Sonarr:
+        icon: sonarr.png
+        href: http://watchtower.taile1ac8f.ts.net:8989/
+        siteMonitor: http://sonarr:8989/ping
+    - Radarr:
+        icon: radarr.png
+        href: http://watchtower.taile1ac8f.ts.net:7878/
+        siteMonitor: http://radarr:7878/ping
+    - Bazarr:
+        icon: bazarr.png
+        href: http://watchtower.taile1ac8f.ts.net:6767/
+        siteMonitor: http://bazarr:6767/
+
+- Downloads e processamento:
+    - qBittorrent:
+        icon: qbittorrent.png
+        href: http://watchtower.taile1ac8f.ts.net:8080/
+        siteMonitor: http://qbittorrent:8080/
+    - Prowlarr:
+        icon: prowlarr.png
+        href: http://watchtower.taile1ac8f.ts.net:9696/
+        siteMonitor: http://prowlarr:9696/ping
+    - Unmanic:
+        icon: unmanic.png
+        href: http://watchtower.taile1ac8f.ts.net:8888/
+        siteMonitor: http://unmanic:8888/unmanic/ui/dashboard/
+
+- Infraestrutura:
+    - Tailscale:
+        icon: tailscale.png
+        href: https://login.tailscale.com/admin/machines
+        siteMonitor: https://login.tailscale.com/admin/machines

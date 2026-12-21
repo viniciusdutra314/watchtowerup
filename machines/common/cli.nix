@@ -8,7 +8,7 @@
     btop
     duf
     dust
-    eza
+    lsd
     fastfetch
     imagemagick
     jq

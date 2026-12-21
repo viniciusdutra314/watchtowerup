@@ -15,3 +15,13 @@ services:
         target: /var/lib/radicale
         bind:
           create_host_path: false
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    ports:
+      - 3000:3000
+    volumes:
+      - ./homepage:/app/config 
+    environment:
+      - HOMEPAGE_ALLOWED_HOSTS=*
+      - LOG_TARGETS=stdout

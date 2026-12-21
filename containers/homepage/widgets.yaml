@@ -1,0 +1,12 @@
+---
+- logo:
+    icon: https://raw.githubusercontent.com/viniciusdutra314/watchtowerup/da843271b2942ccbf89355583ceb5036fde36d99/assets/icons/watchtowerup.svg
+- greeting:
+    text: Watchtower
+    text_size: 3xl
+- datetime:
+    locale: pt-BR
+    text_size: md
+    format:
+      dateStyle: full
+      timeStyle: short
