@@ -1,4 +1,7 @@
-{ IP_WT-LAPTOP, ... }:
+{ IP_WT-LAPTOP, pkgs, ... }:
+let
+  containersSubvolume = "/mnt/wt-core/@containers";
+in
 {
   environment.etc."crypttab".text = ''
     watchtower-personal UUID=d7210228-d2d7-4e2f-bb64-ce360035fd49 /var/lib/watchtower/keys/personal.key luks,nofail,headless
@@ -27,6 +30,37 @@
       ];
     };
   };
+
+  services.snapper = {
+    snapshotInterval = "*-*-* 23:00:00";
+    persistentTimer = true;
+    configs.containers = {
+      SUBVOLUME = containersSubvolume;
+      TIMELINE_CREATE = true;
+      TIMELINE_CLEANUP = true;
+      TIMELINE_LIMIT_HOURLY = 0;
+      TIMELINE_LIMIT_DAILY = 7;
+      TIMELINE_LIMIT_WEEKLY = 4;
+      TIMELINE_LIMIT_MONTHLY = 12;
+      TIMELINE_LIMIT_YEARLY = 0;
+    };
+  };
+
+  systemd.services.snapper-timeline = {
+    unitConfig.RequiresMountsFor = [ containersSubvolume ];
+    path = [ pkgs.btrfs-progs ];
+    preStart = ''
+      btrfs subvolume show ${containersSubvolume} >/dev/null
+      snapshots=${containersSubvolume}/.snapshots
+      if [ ! -e "$snapshots" ]; then
+        umask 0077
+        btrfs subvolume create "$snapshots"
+      fi
+      btrfs subvolume show "$snapshots" >/dev/null
+    '';
+  };
+
+  systemd.services.snapper-cleanup.unitConfig.RequiresMountsFor = [ containersSubvolume ];
 
   services.nfs.server = {
     enable = true;
