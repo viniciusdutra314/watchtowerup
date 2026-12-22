@@ -1,4 +1,4 @@
-{ IP_WT-LAPTOP, pkgs, ... }:
+{ WT-LAPTOP-NFS-HOST, pkgs, ... }:
 let
   containersSubvolume = "/mnt/wt-core/@containers";
 in
@@ -65,11 +65,12 @@ in
   services.nfs.server = {
     enable = true;
     exports = ''
-      /mnt/wt-core    ${IP_WT-LAPTOP}/32(rw,sync,root_squash,no_subtree_check,mp,fsid=101)
-      /mnt/wt-library ${IP_WT-LAPTOP}/32(rw,sync,root_squash,no_subtree_check,mp,fsid=102)
-      /mnt/wt-personal ${IP_WT-LAPTOP}/32(rw,sync,root_squash,no_subtree_check,mp,fsid=103)
+      /mnt/wt-core    ${WT-LAPTOP-NFS-HOST}(rw,sync,root_squash,no_subtree_check,mp,fsid=101)
+      /mnt/wt-library ${WT-LAPTOP-NFS-HOST}(rw,sync,root_squash,no_subtree_check,mp,fsid=102)
+      /mnt/wt-personal ${WT-LAPTOP-NFS-HOST}(rw,sync,root_squash,no_subtree_check,mp,fsid=103)
     '';
   };
+  systemd.services.nfs-server.after = [ "tailscaled.service" ];
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 2049 ];
 
   swapDevices = [

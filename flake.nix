@@ -24,7 +24,7 @@
     }:
     let
       sharedArgs = {
-        IP_WT-LAPTOP = "100.90.150.48";
+        WT-LAPTOP-NFS-HOST = "wt-laptop.taile1ac8f.ts.net";
       };
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       homeManager = home-manager.packages.x86_64-linux.home-manager;
