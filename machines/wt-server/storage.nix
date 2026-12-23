@@ -1,11 +1,15 @@
 { WT-LAPTOP-NFS-HOST, pkgs, ... }:
 let
   containersSubvolume = "/mnt/wt-core/@containers";
+  backupMount = "/mnt/wt-backup";
+  backupMapping = "watchtower-backup";
+  backupDevice = "/dev/mapper/${backupMapping}";
 in
 {
   environment.etc."crypttab".text = ''
     watchtower-personal UUID=d7210228-d2d7-4e2f-bb64-ce360035fd49 /var/lib/watchtower/keys/personal.key luks,nofail,headless
     watchtower-core UUID=8d79280b-06d8-4006-9540-325ccf44ae89 /var/lib/watchtower/keys/core-key luks,nofail,headless
+    ${backupMapping} UUID=d61995bb-a2fe-44fb-b426-61f61f6ee44d /var/lib/watchtower/keys/backup.key luks,nofail,headless
   '';
   fileSystems = {
     "/mnt/wt-core" = {
@@ -29,7 +33,13 @@ in
         "nofail"
       ];
     };
+    "${backupMount}" = {
+      device = backupDevice;
+      fsType = "auto";
+      options = [ "nofail" ];
+    };
   };
+
 
   services.snapper = {
     snapshotInterval = "*-*-* 23:00:00";
@@ -68,6 +78,7 @@ in
       /mnt/wt-core    ${WT-LAPTOP-NFS-HOST}(rw,sync,root_squash,no_subtree_check,mp,fsid=101)
       /mnt/wt-library ${WT-LAPTOP-NFS-HOST}(rw,sync,root_squash,no_subtree_check,mp,fsid=102)
       /mnt/wt-personal ${WT-LAPTOP-NFS-HOST}(rw,sync,root_squash,no_subtree_check,mp,fsid=103)
+      ${backupMount}  ${WT-LAPTOP-NFS-HOST}(rw,sync,root_squash,no_subtree_check,mp,fsid=104)
     '';
   };
   systemd.services.nfs-server.after = [ "tailscaled.service" ];

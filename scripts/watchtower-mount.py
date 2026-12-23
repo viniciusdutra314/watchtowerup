@@ -45,8 +45,17 @@ def mount(source, target, options, *, filesystem="auto"):
     )
 
 
-def mount_disk(target, device, local_options):
+def mount_nfs(target, *, optional=False):
     remote = f"wt-server:{target}"
+    result = mount(remote, target, "nosuid,nodev,retry=0", filesystem="nfs4")
+    if optional and result.returncode:
+        print(f"Aviso: não foi possível montar {target} (NFS).", file=sys.stderr)
+        return
+    result.check_returncode()
+    print(f"{target} montado (NFS).")
+
+
+def mount_disk(target, device, local_options):
     if existing_mounts(target):
         print(f"{target} já montado")
         return
@@ -55,8 +64,7 @@ def mount_disk(target, device, local_options):
     if mount(device, target, local_options).returncode == 0:
         print(f"{target} montado (local).")
         return
-    mount(remote, target, "nosuid,nodev,retry=0", filesystem="nfs4").check_returncode()
-    print(f"{target} montado (NFS).")
+    mount_nfs(target)
 
 
 def main():
@@ -68,6 +76,14 @@ def main():
         target = Path("/mnt") / f"wt-{name}"
         device = Path("/dev/disk/by-uuid") / uuid
         mount_disk(target, device, local_options)
+
+    backup = Path("/mnt/wt-backup")
+    if existing_mounts(backup):
+        print(f"{backup} já montado")
+        return
+
+    backup.mkdir(exist_ok=True)
+    mount_nfs(backup, optional=True)
 
 
 if __name__ == "__main__":

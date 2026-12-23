@@ -23,7 +23,7 @@
           "/etc/secrets/initrd/ssh_host_ed25519_key"
         ];
         authorizedKeys = [
-          ''command="systemctl default" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQLLIm5lkUC0PX86Hrs9H87VDKoNJFnZd7Oc46Tp55c watchtower initrd''
+          ''command="systemctl default" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK95xkgVIiPtmuXUtNbG+6MRqLu5LcHY/KY6w8oKMgKh watchtower initrd''
         ];
       };
     };

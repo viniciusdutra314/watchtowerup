@@ -13,6 +13,7 @@
   home.stateVersion = "26.05";
   home.packages = [
     pkgs.blueman
+    pkgs.kdePackages.ark
     pkgs.networkmanagerapplet
   ];
   programs.home-manager.enable = true;
@@ -24,6 +25,10 @@
     version = "620.85.02";
     sha256 = "sha256-fk2KHmkMo9S5vVZQ0ZRQuGTvlw600Kizp038uEOV5TQ=";
   };
+
+  # O D-Bus solicita esta unidade ao systemd da sessão.
+  xdg.configFile."systemd/user/flatpak-portal.service".source =
+    "${pkgs.flatpak}/lib/systemd/user/flatpak-portal.service";
 
   home.file = let
     calculator = {
