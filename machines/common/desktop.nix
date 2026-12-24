@@ -7,6 +7,7 @@
     ./desktop/flatpaks.nix
     ./desktop/sway.nix
     ./desktop/waybar.nix
+    ./desktop/calendar.nix
   ];
 
   home.packages = [ pkgs.comic-mono ];

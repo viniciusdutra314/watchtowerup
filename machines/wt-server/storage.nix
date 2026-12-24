@@ -72,6 +72,16 @@ in
 
   systemd.services.snapper-cleanup.unitConfig.RequiresMountsFor = [ containersSubvolume ];
 
+  systemd.services.nfs-server = {
+    after = [ "tailscaled.service" ];
+    unitConfig.WantsMountsFor = [
+      "/mnt/wt-core"
+      "/mnt/wt-library"
+      "/mnt/wt-personal"
+      "/mnt/wt-backup"
+    ];
+  };
+
   services.nfs.server = {
     enable = true;
     exports = ''
@@ -81,7 +91,6 @@ in
       ${backupMount}  ${WT-LAPTOP-NFS-HOST}(rw,sync,root_squash,no_subtree_check,mp,fsid=104)
     '';
   };
-  systemd.services.nfs-server.after = [ "tailscaled.service" ];
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 2049 ];
 
   swapDevices = [

@@ -164,13 +164,13 @@ in
       "clock#date" = {
         format = "${icon ""} {0:%d/%m/%Y}";
         tooltip-format = "{:%A, %d de %B de %Y}";
-        on-click = "flatpak run org.mozilla.thunderbird -calendar";
+        on-click = "gnome-calendar";
       };
 
       "clock#time" = {
         format = "${icon ""} {0:%H:%M}";
         tooltip = false;
-        on-click = "flatpak run org.mozilla.thunderbird -calendar";
+        on-click = "gnome-calendar";
       };
     };
 

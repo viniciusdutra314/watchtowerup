@@ -12,6 +12,11 @@ let
     title = watchtowerTitle;
   };
   watchtowerCriteria = ''[app_id="${watchtowerWindow.app_id}" title="${watchtowerWindow.title}"]'';
+  portalConfig = {
+    default = [ "gtk" ];
+    "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
+    "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
+  };
   swaymsg = "${config.wayland.windowManager.sway.package}/bin/swaymsg";
   moveWatchtowerWindow = "move container to workspace number 5";
   openWatchtower = "${pkgs.vscode}/bin/code --ozone-platform=wayland --folder-uri vscode-remote://ssh-remote+wt-devbox/mnt/wt-core/watchtowerup";
@@ -31,10 +36,24 @@ in
   home.packages = [
     pkgs.brightnessctl
     pkgs.firefox
+    pkgs.grim
     pkgs.sway-contrib.grimshot
   ];
 
+  services.mako = {
+    enable = true;
+    settings."app-name=blueman" = {
+      default-timeout = 10000;
+      ignore-timeout = true;
+    };
+  };
   services.polkit-gnome.enable = true;
+
+  # O D-Bus solicita estas unidades ao systemd da sessão no CachyOS.
+  xdg.configFile."systemd/user/xdg-desktop-portal-wlr.service".source =
+    "${pkgs.xdg-desktop-portal-wlr}/lib/systemd/user/xdg-desktop-portal-wlr.service";
+  xdg.configFile."systemd/user/mako.service".source =
+    "${config.services.mako.package}/lib/systemd/user/mako.service";
 
   xdg.desktopEntries.watchtowerup.exec = "${watchtowerLauncher}";
 
@@ -44,10 +63,10 @@ in
       pkgs.xdg-desktop-portal-gtk
       pkgs.xdg-desktop-portal-wlr
     ];
-    config.sway = {
-      default = [ "gtk" ];
-      "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
-      "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
+    config = {
+      sway = portalConfig;
+      # O portal pode iniciar antes de a sessão importar XDG_CURRENT_DESKTOP.
+      common = portalConfig;
     };
   };
 
@@ -76,6 +95,7 @@ in
   wayland.windowManager.sway = {
     extraOptions = [ "--unsupported-gpu" ];
     extraSessionCommands = ''
+      export XDG_CURRENT_DESKTOP=sway
       export XDG_SESSION_TYPE=wayland
     '';
 
