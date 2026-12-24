@@ -1,6 +1,9 @@
 { pkgs, ... }:
 {
-  home.packages = [ pkgs.qownnotes ];
+  home.packages = [
+    pkgs.qownnotes 
+    pkgs.gimp
+  ];
 
   xdg.desktopEntries.ai-voice-usage = {
     name = "AI-VoiceUsage";

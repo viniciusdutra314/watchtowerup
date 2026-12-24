@@ -55,5 +55,6 @@
     ../common/cli.nix
     ../common/spellchecker.nix
     ./commands.nix
+    ../common/games.nix
   ];
 }

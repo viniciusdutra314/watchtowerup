@@ -1,0 +1,6 @@
+{...}:
+{
+  imports = [
+    games/minecraft.nix
+  ];
+}

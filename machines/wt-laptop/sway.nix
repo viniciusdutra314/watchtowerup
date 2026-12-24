@@ -40,6 +40,10 @@ in
     pkgs.sway-contrib.grimshot
   ];
 
+  services.gnome-keyring = {
+    enable = true;
+    components = [ "secrets" ];
+  };
   services.mako = {
     enable = true;
     settings."app-name=blueman" = {
