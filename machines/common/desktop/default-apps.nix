@@ -12,8 +12,6 @@ let
     "application/vnd.apple.mpegurl" = vlc;
 
     "application/pdf" = [ "org.kde.okular.desktop" ];
-    "x-scheme-handler/mailto" = [ "org.mozilla.thunderbird.desktop" ];
-    "message/rfc822" = [ "org.mozilla.thunderbird.desktop" ];
 
     "text/html" = [ "firefox.desktop" ];
     "application/xhtml+xml" = [ "firefox.desktop" ];

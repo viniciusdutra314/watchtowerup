@@ -71,9 +71,7 @@ in
       assigns = {
         "1" = [
           { app_id = "^(org\\.mozilla\\.)?firefox$"; }
-          { app_id = "ai-voice-usage"; }
         ];
-        "9" = [ { app_id = "org.mozilla.thunderbird"; } ];
         "10" = [
           { app_id = "org.telegram.desktop"; }
           { app_id = "com.rtosta.zapzap"; }
@@ -83,7 +81,6 @@ in
 
       startup = map (command: { inherit command; }) [
         "firefox"
-        "flatpak run org.mozilla.thunderbird"
         "flatpak run org.telegram.desktop"
         "flatpak run com.rtosta.zapzap"
         "${pkgs.flatpak}/bin/flatpak run com.vocalinux.Vocalinux --start-minimized"

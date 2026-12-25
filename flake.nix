@@ -1,10 +1,6 @@
 {
   description = "Watchtower Infrastructure";
   inputs = {
-    ai-voice-usage = {
-      url = "github:viniciusdutra314/AI-VoiceUsage";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager/master";
@@ -19,7 +15,6 @@
       nixpkgs,
       home-manager,
       nix-flatpak,
-      ai-voice-usage,
       ...
     }:
     let
@@ -30,7 +25,6 @@
       homeManager = home-manager.packages.x86_64-linux.home-manager;
       desktopModules = [
         nix-flatpak.homeManagerModules.nix-flatpak
-        { home.packages = [ ai-voice-usage.packages.${pkgs.stdenv.hostPlatform.system}.default ]; }
       ];
       checksFor = prefix: build:
         nixpkgs.lib.mapAttrs' (name: config: nixpkgs.lib.nameValuePair "${prefix}-${name}" (build config));

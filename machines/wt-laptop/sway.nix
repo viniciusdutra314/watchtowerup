@@ -40,6 +40,8 @@ in
     pkgs.sway-contrib.grimshot
   ];
 
+  dbus.packages = [ pkgs.gcr_3 ];
+
   services.gnome-keyring = {
     enable = true;
     components = [ "secrets" ];
