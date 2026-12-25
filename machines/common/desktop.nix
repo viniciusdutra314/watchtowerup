@@ -8,6 +8,7 @@
     ./desktop/sway.nix
     ./desktop/waybar.nix
     ./desktop/calendar.nix
+    ./desktop/phone.nix
   ];
 
   home.packages = [ pkgs.comic-mono ];
