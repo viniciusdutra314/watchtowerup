@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
 
 let
   icon = glyph: "<span font_family='Font Awesome 7 Free Solid'>${glyph}</span>";
@@ -85,6 +85,7 @@ in
 };
 
       modules-right = [
+        "custom/voxtype"
         "custom/tailscale"
         "cpu"
         "memory"
@@ -102,6 +103,18 @@ in
       };
 
       "sway/window".max-length = 40;
+
+      "custom/voxtype" = {
+        exec = "${lib.getExe config.services.voxtype.package} status --follow --format json";
+        return-type = "json";
+        format = "{icon}";
+        format-icons = {
+          idle = "${icon ""} Pronto";
+          recording = "${icon ""} Gravando";
+          transcribing = "${icon ""} Transcrevendo";
+          stopped = "${icon ""} Parado";
+        };
+      };
 
       "custom/tailscale" = {
         exec = tailscaleStatus;
@@ -215,7 +228,7 @@ in
 
       #window, #cpu, #memory, #pulseaudio,
       #power-profiles-daemon, #battery, #tray,
-      #clock, #custom-tailscale {
+      #clock, #custom-tailscale, #custom-voxtype {
         padding: 0 7px;
       }
 
@@ -245,6 +258,11 @@ in
       #custom-tailscale.online { color: @green; }
       #custom-tailscale.offline { color: @red; }
       #custom-tailscale.partial, #custom-tailscale.unknown { color: @yellow; }
+
+      #custom-voxtype.idle { color: @green; }
+      #custom-voxtype.recording { color: @red; }
+      #custom-voxtype.transcribing { color: @yellow; }
+      #custom-voxtype.stopped { color: @subtext0; }
     '';
   };
 

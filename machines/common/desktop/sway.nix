@@ -13,6 +13,22 @@ in
 
   home.sessionVariables.GTK_IM_MODULE = "simple"; # make ~ work in ghostty
 
+  services.voxtype = {
+    enable = true;
+    package = pkgs.voxtype-vulkan;
+    loadModels = [ "medium" ];
+    environment.ALSA_PLUGIN_DIR = "${pkgs.pipewire}/lib/alsa-lib";
+    settings = {
+      state_file = "auto";
+      hotkey.enabled = false;
+      osd.enabled = false;
+      whisper = {
+        model = "medium";
+        language = "auto";
+      };
+    };
+  };
+
   programs.fuzzel = {
     enable = true;
 
@@ -83,12 +99,11 @@ in
         "firefox"
         "flatpak run org.telegram.desktop"
         "flatpak run com.rtosta.zapzap"
-        "${pkgs.flatpak}/bin/flatpak run com.vocalinux.Vocalinux --start-minimized"
       ];
 
       keybindings = lib.mkOptionDefault {
         "--no-repeat ${mod}+Shift+m" = "exec ${pkgs.pulseaudio}/bin/pactl set-source-mute @DEFAULT_SOURCE@ toggle";
-        "--no-repeat ${mod}+Shift+v" = "exec --no-startup-id ${pkgs.flatpak}/bin/flatpak run com.vocalinux.Vocalinux --toggle";
+        "--no-repeat ${mod}+Shift+v" = "exec --no-startup-id ${lib.getExe config.services.voxtype.package} record toggle";
         "${mod}+Return" = "exec env GTK_IM_MODULE=simple ghostty --gtk-single-instance=false";
         "${mod}+q" = "kill";
         "${mod}+Shift+q" = null;

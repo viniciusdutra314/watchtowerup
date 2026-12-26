@@ -33,6 +33,9 @@ let
   '';
 in
 {
+  # Vulkan device 0 is the Intel iGPU; device 1 is the NVIDIA GTX 1650.
+  services.voxtype.settings.whisper.gpu_device = 1;
+
   home.packages = [
     pkgs.brightnessctl
     pkgs.firefox
