@@ -7,7 +7,6 @@
     ./desktop/flatpaks.nix
     ./desktop/sway.nix
     ./desktop/waybar.nix
-    ./desktop/calendar.nix
     ./desktop/phone.nix
   ];
 

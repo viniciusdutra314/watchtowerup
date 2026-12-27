@@ -40,7 +40,12 @@
         IdentityFile = DefaultIdentityFile;
         IdentitiesOnly = true;
       };
-
+      wt-kindle={
+        HostName="192.168.0.113";
+        User="root";
+        IdentityFile = DefaultIdentityFile;
+        IdentitiesOnly = true;
+      };
     };
   };
 }

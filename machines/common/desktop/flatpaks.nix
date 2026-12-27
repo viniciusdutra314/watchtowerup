@@ -29,6 +29,7 @@
       "org.gnome.clocks"
       "org.gnome.NetworkDisplays"
       "org.kde.okular"
+      "rocks.koreader.KOReader"
       "com.obsproject.Studio"
       "org.nickvision.tubeconverter"
       "org.onlyoffice.desktopeditors"

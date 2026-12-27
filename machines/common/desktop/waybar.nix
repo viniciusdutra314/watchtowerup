@@ -177,13 +177,13 @@ in
       "clock#date" = {
         format = "${icon ""} {0:%d/%m/%Y}";
         tooltip-format = "{:%A, %d de %B de %Y}";
-        on-click = "gnome-calendar";
+        on-click = "korganizer";
       };
 
       "clock#time" = {
         format = "${icon ""} {0:%H:%M}";
         tooltip = false;
-        on-click = "gnome-calendar";
+        on-click = "korganizer";
       };
     };
 
