@@ -25,6 +25,7 @@ in
       whisper = {
         model = "medium";
         language = "auto";
+        on_demand_loading = true;
       };
     };
   };
@@ -102,6 +103,10 @@ in
       ];
 
       keybindings = lib.mkOptionDefault {
+        "XF86AudioLowerVolume" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-";
+        "XF86AudioRaiseVolume" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+";
+        "${mod}+F2" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-";
+        "${mod}+F3" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+";
         "--no-repeat ${mod}+Shift+m" = "exec ${pkgs.pulseaudio}/bin/pactl set-source-mute @DEFAULT_SOURCE@ toggle";
         "--no-repeat ${mod}+Shift+v" = "exec --no-startup-id ${lib.getExe config.services.voxtype.package} record toggle";
         "${mod}+Return" = "exec env GTK_IM_MODULE=simple ghostty --gtk-single-instance=false";

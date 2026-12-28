@@ -2,6 +2,37 @@
 
 let
   icon = glyph: "<span font_family='Font Awesome 7 Free Solid'>${glyph}</span>";
+  gpuEnabled = config.targets.genericLinux.gpu.nvidia.enable;
+  gpuStatus = pkgs.writeShellScript "waybar-nvidia-status" ''
+    while true; do
+      LD_LIBRARY_PATH="${config.targets.genericLinux.gpu.drivers}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+        ${lib.getExe pkgs.gpu-usage-waybar} || true
+      echo '{"text":""}'
+      ${pkgs.coreutils}/bin/sleep 30
+    done
+  '';
+
+  microphoneStatus = pkgs.writeShellScript "waybar-microphone-status" ''
+    status="$(${lib.getExe config.services.voxtype.package} status --format json 2>/dev/null)"
+    state="$(printf '%s' "$status" | ${pkgs.jq}/bin/jq -r '.alt // "stopped"' 2>/dev/null)"
+    case "$state" in
+      idle) activity="Pronto" ;;
+      recording) activity="Gravando" ;;
+      transcribing) activity="Transcrevendo" ;;
+      *) state="stopped"; activity="Voxtype parado" ;;
+    esac
+
+    mute="$(LC_ALL=C ${pkgs.pulseaudio}/bin/pactl get-source-mute @DEFAULT_SOURCE@ 2>/dev/null)"
+    case "$mute" in
+      *yes) glyph=""; microphone="Microfone silenciado" ;;
+      *no) glyph=""; microphone="Microfone ativo" ;;
+      *) glyph="?"; microphone="Estado do microfone indisponível" ;;
+    esac
+
+    ${pkgs.jq}/bin/jq -cn --arg glyph "$glyph" --arg state "$state" \
+      --arg tooltip "$microphone · $activity" \
+      '{text: $glyph, class: $state, tooltip: $tooltip}'
+  '';
 
   tailscaleHosts = [ "watchtower" "wt-devbox" "wt-devbox-gpu" "wt-server" ];
   tailscaleStatus = pkgs.writeShellScript "waybar-tailscale-status" ''
@@ -57,6 +88,19 @@ in
   home.packages = [ pkgs.dejavu_fonts pkgs.font-awesome ];
   fonts.fontconfig.enable = true;
 
+  xdg.configFile."gpu_usage_waybar.toml" = lib.mkIf gpuEnabled {
+    text = ''
+      [general]
+      interval = 5000
+
+      [text]
+      format = "GPU {gpu_utilization}% · VRAM {mem_used} MiB"
+
+      [tooltip]
+      format = "GPU: {gpu_utilization}%\nVRAM: {mem_used} / {mem_total} MiB"
+    '';
+  };
+
   programs.waybar = {
     enable = true;
 
@@ -84,11 +128,11 @@ in
   "ignored-players" = [ "firefox" ];
 };
 
-      modules-right = [
-        "custom/voxtype"
+      modules-right = lib.optionals gpuEnabled [ "custom/gpu" ] ++ [
         "custom/tailscale"
         "cpu"
         "memory"
+        "custom/voxtype"
         "pulseaudio"
         "power-profiles-daemon"
         "battery"
@@ -105,15 +149,15 @@ in
       "sway/window".max-length = 40;
 
       "custom/voxtype" = {
-        exec = "${lib.getExe config.services.voxtype.package} status --follow --format json";
+        exec = microphoneStatus;
         return-type = "json";
-        format = "{icon}";
-        format-icons = {
-          idle = "${icon ""} Pronto";
-          recording = "${icon ""} Gravando";
-          transcribing = "${icon ""} Transcrevendo";
-          stopped = "${icon ""} Parado";
-        };
+        format = icon "{text}";
+        interval = 1;
+      };
+
+      "custom/gpu" = lib.mkIf gpuEnabled {
+        exec = gpuStatus;
+        return-type = "json";
       };
 
       "custom/tailscale" = {
@@ -133,10 +177,8 @@ in
       };
 
       pulseaudio = {
-        format = "${icon "{icon}"} {volume}%  {format_source}";
-        format-muted = "${icon ""} Mute  {format_source}";
-        format-source = icon "";
-        format-source-muted = "<span foreground='#e78284'>${icon ""}</span>";
+        format = "${icon "{icon}"} {volume}%";
+        format-muted = "${icon ""} Mute";
         format-icons.default = [
           ""
           ""
@@ -234,6 +276,7 @@ in
 
       #cpu { color: @blue; }
       #memory { color: @mauve; }
+      #custom-gpu { padding: 0 7px; color: @mauve; }
       #pulseaudio { color: @peach; }
 
       #battery { color: @green; }
@@ -259,7 +302,7 @@ in
       #custom-tailscale.offline { color: @red; }
       #custom-tailscale.partial, #custom-tailscale.unknown { color: @yellow; }
 
-      #custom-voxtype.idle { color: @green; }
+      #custom-voxtype.idle { color: @peach; }
       #custom-voxtype.recording { color: @red; }
       #custom-voxtype.transcribing { color: @yellow; }
       #custom-voxtype.stopped { color: @subtext0; }

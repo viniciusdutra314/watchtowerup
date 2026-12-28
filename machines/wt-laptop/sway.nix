@@ -90,17 +90,6 @@ in
     ];
   };
 
-  programs.waybar.settings.mainBar = {
-    modules-right = lib.mkBefore [ "network" ];
-    network = {
-      interface = "wl*";
-      format-wifi = "<span font_family='Font Awesome 7 Free Solid'></span> {signalStrength}%";
-      tooltip-format-wifi = "{essid} · {ipaddr}";
-      format-disconnected = "Wi-Fi desconectado";
-      on-click = "${pkgs.networkmanagerapplet}/bin/nm-connection-editor";
-    };
-  };
-
   wayland.windowManager.sway = {
     extraOptions = [ "--unsupported-gpu" ];
     extraSessionCommands = ''
