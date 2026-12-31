@@ -56,5 +56,6 @@
     ../common/spellchecker.nix
     ./commands.nix
     ../common/games.nix
+    ../common/AI.nix
   ];
 }

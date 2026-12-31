@@ -1,6 +1,9 @@
 { desktopModules, lib, pkgs, ... }:
 {
-  nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "vscode";
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [
+    "vscode"
+    "claude-code"
+  ];
 
   imports = [
     ./hardware-configuration.nix
