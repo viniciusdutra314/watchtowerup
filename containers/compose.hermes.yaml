@@ -1,0 +1,14 @@
+services:
+  hermes:
+    image: nousresearch/hermes-agent:latest
+    container_name: hermes
+    restart: unless-stopped
+    command: gateway run
+    ports:
+      - "9120:9120"
+    volumes:
+      - type: bind
+        source: ${STATE_ROOT}/hermes
+        target: /opt/data  
+        bind:
+          create_host_path: false
