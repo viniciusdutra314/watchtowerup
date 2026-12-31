@@ -7,6 +7,7 @@
     ../common/zsh.nix
     ../common/ssh.nix
     ../common/develop.nix
+    ../common/AI.nix
   ];
 
   home.username = "vinicius";
