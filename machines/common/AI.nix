@@ -80,6 +80,7 @@
 
     home.file.".codex/AGENTS.md".source = config.lib.file.mkOutOfStoreSymlink
       "/mnt/wt-core/watchtowerup/chloe/SOUL.md";
+    home.file.".claude/CLAUDE.md".source = config.home.file.".codex/AGENTS.md".source;
     home.file.".agents/skills".source = config.lib.file.mkOutOfStoreSymlink
       config.watchtower.codex.skillsDirectory;
     home.file.".claude/skills".source = config.home.file.".agents/skills".source;

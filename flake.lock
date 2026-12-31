@@ -18,6 +18,26 @@
         "type": "github"
       }
     },
+    "anki-mcp-server": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798145041,
+        "narHash": "sha256-8OmDkh4IlrOlFXAKAVdqFu2vo0RJaqrOkUsfzjAVvwE=",
+        "owner": "ankimcp",
+        "repo": "anki-mcp-server-addon",
+        "rev": "20587191ac2a002b1385e849234dc73fcc8bed17",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ankimcp",
+        "repo": "anki-mcp-server-addon",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -89,6 +109,7 @@
     "root": {
       "inputs": {
         "ai-usagebar": "ai-usagebar",
+        "anki-mcp-server": "anki-mcp-server",
         "home-manager": "home-manager",
         "nix-flatpak": "nix-flatpak",
         "nixpkgs": "nixpkgs_2"

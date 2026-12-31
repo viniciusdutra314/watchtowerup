@@ -1,9 +1,35 @@
+{ config, ... }:
 let
   httpsPort = 8443;
   coreMount = "/mnt/wt-core";
   checkoutPath = "${coreMount}/watchtowerup";
   poolName = "default";
   bridgeName = "incusbr0";
+  containerName = "wt-devbox";
+  artifactsUid = 1000;
+  artifactsGid = config.users.groups.users.gid;
+  cloudConfig = {
+    users = [
+      {
+        name = "vinicius";
+        uid = 1000;
+        groups = [ "wheel" ];
+        shell = "/bin/zsh";
+        sudo = "ALL=(ALL) NOPASSWD:ALL";
+      }
+    ];
+    packages = [
+      "nix"
+      "nix-daemon"
+      "openssh-server"
+      "tailscale"
+      "zsh"
+    ];
+    runcmd = [
+      [ "systemctl" "enable" "--now" "nix-daemon.socket" "sshd.service" "tailscaled.service" ]
+      [ "runuser" "-l" "vinicius" "-s" "/bin/bash" "-c" "nix run ${checkoutPath}#bootstrap" ]
+    ];
+  };
 in
 {
   security.apparmor.enable = true;
@@ -38,6 +64,14 @@ in
       profiles = [
         {
           name = "default";
+          config = {
+            "raw.idmap" = ''
+              uid ${toString artifactsUid} 1000
+              gid ${toString artifactsGid} 1000
+            '';
+            # JSON is valid YAML.
+            "cloud-init.user-data" = "#cloud-config\n${builtins.toJSON cloudConfig}";
+          };
           devices = {
             root = {
               type = "disk";
@@ -53,8 +87,15 @@ in
               type = "disk";
               source = checkoutPath;
               path = checkoutPath;
-              shift = "true";
+              shift = "false";
               readonly = "false";
+            };
+            artifacts = {
+              type = "disk";
+              source = "${coreMount}/@artifacts";
+              path = "${coreMount}/@artifacts";
+              readonly="false";
+              shift = "false";
             };
           };
         }
@@ -62,6 +103,22 @@ in
     };
   };
   users.users.vinicius.extraGroups = [ "incus-admin" ];
+
+  # newuidmap/newgidmap only accept the raw.idmap entries above if root owns these IDs.
+  users.users.root = {
+    subUidRanges = [
+      {
+        startUid = artifactsUid;
+        count = 1;
+      }
+    ];
+    subGidRanges = [
+      {
+        startGid = artifactsGid;
+        count = 1;
+      }
+    ];
+  };
 
   networking.nftables.enable = true;
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ httpsPort ];
@@ -78,4 +135,27 @@ in
   };
   systemd.services.incus.unitConfig.RequiresMountsFor = [ coreMount ];
   systemd.services.incus-preseed.unitConfig.RequiresMountsFor = [ coreMount ];
+
+  # Preseed cannot declare instances; the settings live in the default profile above.
+  systemd.services.incus-devbox = {
+    description = "Create the ${containerName} Incus container if missing";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    requires = [ "incus-preseed.service" ];
+    after = [
+      "incus-preseed.service"
+      "network-online.target"
+    ];
+    path = [ config.virtualisation.incus.clientPackage ];
+    environment.HOME = "/root";
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      if ! incus info ${containerName} >/dev/null; then
+        incus launch images:fedora/45/cloud ${containerName}
+      fi
+    '';
+  };
 }

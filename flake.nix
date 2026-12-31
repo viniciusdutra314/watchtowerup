@@ -2,6 +2,10 @@
   description = "Watchtower Infrastructure";
   inputs = {
     ai-usagebar.url = "github:akitaonrails/ai-usagebar";
+    anki-mcp-server = {
+      url = "github:ankimcp/anki-mcp-server-addon";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager/master";
@@ -14,6 +18,7 @@
     {
       self,
       ai-usagebar,
+      anki-mcp-server,
       nixpkgs,
       home-manager,
       nix-flatpak,
@@ -21,6 +26,7 @@
     }:
     let
       sharedArgs = {
+        ankiMcpServer = anki-mcp-server.packages.x86_64-linux.addon;
         aiUsagebar = ai-usagebar.packages.x86_64-linux.default;
         WT-LAPTOP-NFS-HOST = "wt-laptop.taile1ac8f.ts.net";
       };

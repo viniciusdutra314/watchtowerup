@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   imports = [
+    ./desktop/anki.nix
     ./desktop/apps.nix
     ./desktop/commands.nix
     ./desktop/default-apps.nix

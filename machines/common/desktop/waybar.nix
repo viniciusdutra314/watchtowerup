@@ -4,7 +4,7 @@ let
   usageModule = vendor: {
     exec = "${aiUsagebar}/bin/ai-usagebar --vendor ${vendor} --format '5h {session_pct}% | Weekly {weekly_pct}%'";
     return-type = "json";
-    interval = 60;
+    interval = 300;
     tooltip = true;
   };
 
