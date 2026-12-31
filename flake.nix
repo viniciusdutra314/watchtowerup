@@ -1,17 +1,19 @@
 {
   description = "Watchtower Infrastructure";
   inputs = {
+    ai-usagebar.url = "github:akitaonrails/ai-usagebar";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=v0.8.0";
+    nix-flatpak.url = "github:gmodena/nix-flatpak";
   };
   
   outputs =
     {
       self,
+      ai-usagebar,
       nixpkgs,
       home-manager,
       nix-flatpak,
@@ -19,6 +21,7 @@
     }:
     let
       sharedArgs = {
+        aiUsagebar = ai-usagebar.packages.x86_64-linux.default;
         WT-LAPTOP-NFS-HOST = "wt-laptop.taile1ac8f.ts.net";
       };
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
