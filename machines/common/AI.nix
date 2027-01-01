@@ -7,10 +7,30 @@
   };
 
   config = {
-    home.packages = [ pkgs.bubblewrap pkgs.socat ];
+    home.packages = [ pkgs.bubblewrap pkgs.socat pkgs.nodejs ];
+
+    home.file.".hindsight/coding-agent.json".text = builtins.toJSON {
+      serverMode = "self-hosted";
+      apiUrl = "http://watchtower.taile1ac8f.ts.net:8889";
+      apiTokenEnv = "HINDSIGHT_API_TOKEN";
+      bankId = "chloe";
+      dynamicBankId = false;
+      gitIngest = "none";
+      autoInject = "recall";
+      autoInjectEveryTurns = 5;
+      retainSessions = true;
+      codebaseSurvey = true;
+    };
+
+    programs.zsh.envExtra = ''
+      if [ -r "${config.xdg.configHome}/hindsight/token.env" ]; then
+        . "${config.xdg.configHome}/hindsight/token.env"
+      fi
+    '';
 
     programs.claude-code = {
       enable = true;
+      mutableSettings = true;
       settings = {
         permissions = {
           defaultMode = "acceptEdits";
@@ -47,9 +67,12 @@
         sandbox_mode = "workspace-write";
         sandbox_workspace_write.network_access = true;
 
+        mcp_servers.hindsight.env_vars = [ "HINDSIGHT_API_TOKEN" ];
+
         features = {
           daemon_auto_start = true;
           memories = true;
+          hooks=true;
         };
         memories = {
           generate_memories = true;
