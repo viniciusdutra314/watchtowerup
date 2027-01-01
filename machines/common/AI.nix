@@ -33,7 +33,9 @@
       mutableSettings = true;
       settings = {
         permissions = {
-          defaultMode = "acceptEdits";
+          defaultMode = "auto";
+          denyInsteadOfPrompting = true;
+          blockWritesOutsideWorkingDirectories = true;
           disableBypassPermissionsMode = "disable";
           deny = [
             "Edit(//**/.git)"

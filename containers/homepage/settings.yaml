@@ -25,7 +25,11 @@ layout:
   Uso diário:
     icon: mdi-home-outline
     style: row
-    columns: 4
+    columns: 3
+  AI:
+    icon: mdi-robot-outline
+    style: row
+    columns: 2
   Biblioteca de mídia:
     icon: mdi-filmstrip
     style: row

@@ -12,10 +12,16 @@
         icon: radicale.png
         href: http://watchtower.taile1ac8f.ts.net:5232/.web/
         siteMonitor: http://radicale:5232/.web/
+
+- AI:
     - Hermes:
         icon: sh-hermes-agent-light.png
         href: http://watchtower.taile1ac8f.ts.net:9120/
         siteMonitor: http://hermes:9120/
+    - Hindsight:
+        icon: mdi-brain
+        href: http://watchtower.taile1ac8f.ts.net:9999/
+        siteMonitor: http://hindsight:9999/
 
 - Biblioteca de mídia:
     - Sonarr:
