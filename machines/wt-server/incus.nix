@@ -24,6 +24,7 @@ let
       "openssh-server"
       "tailscale"
       "zsh"
+      "openssl3-libs"
     ];
     runcmd = [
       [ "systemctl" "enable" "--now" "nix-daemon.socket" "sshd.service" "tailscaled.service" ]

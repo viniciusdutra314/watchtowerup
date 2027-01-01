@@ -13,6 +13,7 @@
     ./users.nix
     ./virtualisation.nix
     ./incus.nix
+    ./incus-sandbox.nix
   ];
 
   systemd.defaultUnit = lib.mkDefault "multi-user.target";
