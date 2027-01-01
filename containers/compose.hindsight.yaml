@@ -1,0 +1,36 @@
+services:
+  hindsight:
+    image: images.hindsight.ai/hindsight:latest
+    container_name: hindsight
+    restart: unless-stopped
+    shm_size: 1g
+    stop_grace_period: 75s
+
+    ports:
+      - "${HINDSIGHT_BIND_IP:-127.0.0.1}:8889:8888"
+      - "${HINDSIGHT_BIND_IP:-127.0.0.1}:9999:9999"
+
+    environment:
+      HINDSIGHT_API_LLM_PROVIDER: chatgpt
+      HINDSIGHT_API_LLM_CHATGPT_HOME: /home/hindsight/.hindsight/chatgpt
+      HINDSIGHT_API_EMBEDDINGS_PROVIDER: local
+      HINDSIGHT_API_RERANKER_PROVIDER: local
+      HINDSIGHT_API_WORKER_ID: wt-hindsight
+
+      HINDSIGHT_API_TENANT_EXTENSION: hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension
+      HINDSIGHT_API_TENANT_API_KEY: "${HINDSIGHT_API_TOKEN:?Set HINDSIGHT_API_TOKEN in .env}"
+      HINDSIGHT_CP_DATAPLANE_API_KEY: "${HINDSIGHT_API_TOKEN:?Set HINDSIGHT_API_TOKEN in .env}"
+      HINDSIGHT_CP_ACCESS_KEY: "${HINDSIGHT_UI_TOKEN:?Set HINDSIGHT_UI_TOKEN in .env}"
+
+    volumes:
+      - type: bind
+        source: ${STATE_ROOT}/hindsight/postgres
+        target: /home/hindsight/.pg0
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${STATE_ROOT}/hindsight/auth
+        target: /home/hindsight/.hindsight/chatgpt
+        bind:
+          create_host_path: false
+

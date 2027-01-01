@@ -74,6 +74,7 @@
   environment.systemPackages = with pkgs; [
     file
     usbutils
+    openssl
     qemu
     python314
     smartmontools

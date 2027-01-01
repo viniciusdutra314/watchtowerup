@@ -25,7 +25,7 @@ layout:
   Uso diário:
     icon: mdi-home-outline
     style: row
-    columns: 3
+    columns: 4
   Biblioteca de mídia:
     icon: mdi-filmstrip
     style: row

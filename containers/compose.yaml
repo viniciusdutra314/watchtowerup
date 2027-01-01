@@ -11,3 +11,5 @@ include:
     env_file: /mnt/wt-core/secrets/.env
   - path: ./compose.hermes.yaml
     env_file: /mnt/wt-core/secrets/.env
+  - path: ./compose.hindsight.yaml
+    env_file: /mnt/wt-core/secrets/.env
