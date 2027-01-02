@@ -66,6 +66,8 @@ in
         {
           name = "default";
           config = {
+            # bwrap (Claude Code's sandbox) can only mount /proc if Incus exposes an unmasked one.
+            "security.nesting" = "true";
             "raw.idmap" = ''
               uid ${toString artifactsUid} 1000
               gid ${toString artifactsGid} 1000

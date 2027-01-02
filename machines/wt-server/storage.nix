@@ -42,8 +42,6 @@ in
 
 
   services.snapper = {
-    snapshotInterval = "*-*-* 23:00:00";
-    persistentTimer = true;
     configs.containers = {
       SUBVOLUME = containersSubvolume;
       TIMELINE_CREATE = true;
@@ -56,7 +54,22 @@ in
     };
   };
 
+  # Snapshot once per boot, while nothing is writing to the subvolume yet.
+  systemd.timers.snapper-timeline.enable = false;
   systemd.services.snapper-timeline = {
+    wantedBy = [ "multi-user.target" ];
+    before = [
+      "docker.service"
+      "incus.service"
+      "nfs-server.service"
+    ];
+    # Keep nixos-rebuild switch from taking snapshots with the containers running.
+    restartIfChanged = false;
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      TimeoutStartSec = "2min"; # oneshot units otherwise never time out, which would block Docker
+    };
     unitConfig.RequiresMountsFor = [ containersSubvolume ];
     path = [ pkgs.btrfs-progs ];
     preStart = ''

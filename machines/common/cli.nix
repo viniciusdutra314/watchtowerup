@@ -15,6 +15,7 @@
     speedtest-cli
     ncurses
     onefetch
+    ouch
     tokei
     psmisc
     ripgrep

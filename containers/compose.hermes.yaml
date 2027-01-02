@@ -6,6 +6,9 @@ services:
     command: gateway run
     ports:
       - "9120:9120"
+    environment:
+      - TZ=${TZ}
+      - HERMES_TIMEZONE=${TZ}
     volumes:
       - type: bind
         source: ${STATE_ROOT}/hermes
