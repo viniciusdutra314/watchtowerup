@@ -22,10 +22,10 @@ in
       state_file = "auto";
       hotkey.enabled = false;
       osd.enabled = false;
+      audio.max_duration_secs = 600; # default of 60s cuts off long dictation
       whisper = {
         model = "medium";
-        language = "auto";
-        on_demand_loading = true;
+        language = [ "pt" "en" ];
       };
     };
   };

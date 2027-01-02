@@ -27,20 +27,23 @@ in
           "limits.cpu" = "4";
           "limits.memory" = "50%";
           # Root logs in without credentials; the nftables rules below control who can connect.
-          "cloud-init.user-data" = ''
-            #cloud-config
-            users: []
-            packages: [openssh-server, openssl3-libs]
-            write_files:
-              - path: /etc/ssh/sshd_config.d/00-wt-sandbox.conf
-                content: |
-                  PermitRootLogin yes
-                  PasswordAuthentication yes
-                  PermitEmptyPasswords yes
-            runcmd:
-              - passwd -d root
-              - systemctl enable --now sshd.service
-          '';
+          "cloud-init.user-data" = import ../common/incus-cloud-config.nix {
+            setup = [ [ "passwd" "-d" "root" ] ];
+            extra = {
+              # Editing this config makes cloud-init run again; keep the SSH host keys when it does.
+              ssh_deletekeys = false;
+              write_files = [
+                {
+                  path = "/etc/ssh/sshd_config.d/00-wt-sandbox.conf";
+                  content = ''
+                    PermitRootLogin yes
+                    PasswordAuthentication yes
+                    PermitEmptyPasswords yes
+                  '';
+                }
+              ];
+            };
+          };
         };
         devices = {
           root = {

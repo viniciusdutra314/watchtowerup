@@ -7,5 +7,9 @@
 - Install the NVIDIA GPU driver.
 - Install Docker and add your user account to the `docker` group.
 - Install Incus, preferably without the web UI.
+  Enable its service and add your user account to the `incus-admin` group.
+- Install the NVIDIA Container Toolkit, which `wt-devbox-gpu` needs for `nvidia.runtime`.
+- After applying the Home Manager profile, run `watchtower-incus-apply` to create
+  the `wt-devbox-gpu` and `wt-sandbox` containers.
 - Install Juliaup.
 - Install Bluetooth support if missing

@@ -8,28 +8,8 @@ let
   containerName = "wt-devbox";
   artifactsUid = 1000;
   artifactsGid = config.users.groups.users.gid;
-  cloudConfig = {
-    users = [
-      {
-        name = "vinicius";
-        uid = 1000;
-        groups = [ "wheel" ];
-        shell = "/bin/zsh";
-        sudo = "ALL=(ALL) NOPASSWD:ALL";
-      }
-    ];
-    packages = [
-      "nix"
-      "nix-daemon"
-      "openssh-server"
-      "tailscale"
-      "zsh"
-      "openssl3-libs"
-    ];
-    runcmd = [
-      [ "systemctl" "enable" "--now" "nix-daemon.socket" "sshd.service" "tailscaled.service" ]
-      [ "runuser" "-l" "vinicius" "-s" "/bin/bash" "-c" "nix run ${checkoutPath}#bootstrap" ]
-    ];
+  cloudConfig = import ../common/incus-cloud-config.nix {
+    bootstrap = "nix run ${checkoutPath}#bootstrap";
   };
 in
 {
@@ -72,8 +52,7 @@ in
               uid ${toString artifactsUid} 1000
               gid ${toString artifactsGid} 1000
             '';
-            # JSON is valid YAML.
-            "cloud-init.user-data" = "#cloud-config\n${builtins.toJSON cloudConfig}";
+            "cloud-init.user-data" = cloudConfig;
           };
           devices = {
             root = {
